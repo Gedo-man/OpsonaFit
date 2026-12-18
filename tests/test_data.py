@@ -31,9 +31,7 @@ def test_jsonl_parses_and_has_required_fields(path: Path):
                 pytest.fail(f"{path.name}:{lineno}: invalid JSON ({exc})")
             assert isinstance(obj, dict), f"{path.name}:{lineno}: expected object"
             assert "id" in obj and obj["id"], f"{path.name}:{lineno}: missing id"
-            assert "text" in obj and str(obj["text"]).strip(), (
-                f"{path.name}:{lineno}: missing text"
-            )
+            assert "text" in obj and str(obj["text"]).strip(), f"{path.name}:{lineno}: missing text"
             rows.append(obj)
     assert rows, f"{path.name}: expected at least one non-empty JSONL row"
 

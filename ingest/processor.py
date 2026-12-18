@@ -6,17 +6,18 @@ and build/save a FAISS index with document metadata.
 
 This is a conservative, easy-to-run implementation for local use.
 """
-from pathlib import Path
-import json
-from typing import List, Dict
 
-from sentence_transformers import SentenceTransformer
+import json
+from pathlib import Path
+from typing import Dict, List
+
 import faiss
+from sentence_transformers import SentenceTransformer
 
 
 def load_jsonl(path: Path) -> List[Dict]:
     docs = []
-    with open(path, 'r', encoding='utf-8') as f:
+    with open(path, "r", encoding="utf-8") as f:
         for line in f:
             line = line.strip()
             if not line:
@@ -30,13 +31,13 @@ def chunk_text(text: str, chunk_size: int = 400, overlap: int = 50) -> List[str]
     chunks = []
     i = 0
     while i < len(words):
-        chunk = words[i:i+chunk_size]
-        chunks.append(' '.join(chunk))
+        chunk = words[i : i + chunk_size]
+        chunks.append(" ".join(chunk))
         i += chunk_size - overlap
     return chunks
 
 
-def embed_texts(texts: List[str], model_name: str = 'all-MiniLM-L6-v2'):
+def embed_texts(texts: List[str], model_name: str = "all-MiniLM-L6-v2"):
     encoder = SentenceTransformer(model_name)
     embs = encoder.encode(texts, convert_to_numpy=True, normalize_embeddings=True)
     return embs
@@ -54,12 +55,12 @@ def save_index(index, path: Path):
 
 
 def save_metadata(rows: List[Dict], path: Path):
-    with open(path, 'w', encoding='utf-8') as f:
+    with open(path, "w", encoding="utf-8") as f:
         for r in rows:
-            f.write(json.dumps(r, ensure_ascii=False) + '\n')
+            f.write(json.dumps(r, ensure_ascii=False) + "\n")
 
 
-def build_from_jsonl(jsonl_path: Path, out_dir: Path, model_name: str = 'all-MiniLM-L6-v2'):
+def build_from_jsonl(jsonl_path: Path, out_dir: Path, model_name: str = "all-MiniLM-L6-v2"):
     """Legacy helper for one-off data migration.
 
     It rechunks its input and must not be used for canonical experiments. Use
@@ -70,22 +71,22 @@ def build_from_jsonl(jsonl_path: Path, out_dir: Path, model_name: str = 'all-Min
     texts = []
     meta = []
     for d in docs:
-        doc_id = d.get('id') or d.get('doc_id') or f"doc_{len(meta)}"
-        title = d.get('title','')
-        text = d.get('text','')
+        doc_id = d.get("id") or d.get("doc_id") or f"doc_{len(meta)}"
+        title = d.get("title", "")
+        text = d.get("text", "")
         chunks = chunk_text(text)
         for i, c in enumerate(chunks):
             texts.append(c)
-            meta.append({'doc_id': doc_id, 'title': title, 'chunk': i, 'text': c})
+            meta.append({"doc_id": doc_id, "title": title, "chunk": i, "text": c})
 
     embeddings = embed_texts(texts, model_name=model_name)
     index = build_faiss_index(embeddings)
-    save_index(index, out_dir / 'faiss.index')
-    save_metadata(meta, out_dir / 'meta.jsonl')
-    return out_dir / 'faiss.index', out_dir / 'meta.jsonl'
+    save_index(index, out_dir / "faiss.index")
+    save_metadata(meta, out_dir / "meta.jsonl")
+    return out_dir / "faiss.index", out_dir / "meta.jsonl"
 
 
-def build_from_chunk_rows(rows: List[Dict], out_dir: Path, model_name: str = 'all-MiniLM-L6-v2'):
+def build_from_chunk_rows(rows: List[Dict], out_dir: Path, model_name: str = "all-MiniLM-L6-v2"):
     """Build an index from already-chunked, validated canonical rows.
 
     Unlike ``build_from_jsonl``, this function does not create new chunk
@@ -97,7 +98,7 @@ def build_from_chunk_rows(rows: List[Dict], out_dir: Path, model_name: str = 'al
     texts = []
     meta = []
     for row in rows:
-        text = row.get('text', '')
+        text = row.get("text", "")
         if not isinstance(text, str) or not text.strip():
             raise ValueError(f"Canonical chunk {row.get('id', '<unknown>')} has no text")
         texts.append(text)
@@ -106,6 +107,6 @@ def build_from_chunk_rows(rows: List[Dict], out_dir: Path, model_name: str = 'al
     out_dir.mkdir(parents=True, exist_ok=True)
     embeddings = embed_texts(texts, model_name=model_name)
     index = build_faiss_index(embeddings)
-    save_index(index, out_dir / 'faiss.index')
-    save_metadata(meta, out_dir / 'meta.jsonl')
-    return out_dir / 'faiss.index', out_dir / 'meta.jsonl'
+    save_index(index, out_dir / "faiss.index")
+    save_metadata(meta, out_dir / "meta.jsonl")
+    return out_dir / "faiss.index", out_dir / "meta.jsonl"

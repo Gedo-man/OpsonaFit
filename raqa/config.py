@@ -1,0 +1,55 @@
+"""Runtime settings, read once from environment variables (and `.env` if present)."""
+
+from __future__ import annotations
+
+from functools import lru_cache
+from pathlib import Path
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    log_level: str = "INFO"
+
+    # Retrieval
+    embedding_model: str = "all-MiniLM-L6-v2"
+    search_backend: str = "hybrid"  # "hybrid" or "dense"
+    reranker_model: str = "cross-encoder/ms-marco-MiniLM-L-6-v2"
+    rerank_top_n: int = 5
+    top_k: int = 4
+    relevance_threshold: float = 0.4  # minimum dense cosine of the best passage
+    index_dir: Path = ROOT / "data" / "index"
+
+    # Local small language model: any OpenAI-compatible server (llama.cpp's
+    # llama-server, Ollama). Free and CPU-only; the default answer engine.
+    local_llm_url: str | None = None  # e.g. http://127.0.0.1:8080/v1
+    local_llm_model: str = "local"
+    local_llm_label: str = "Local model (free, CPU)"
+
+    # Hosted providers, used only when a key is set
+    groq_api_key: str | None = None
+    gemini_api_key: str | None = None
+    hf_token: str | None = None
+    default_llm_id: str | None = None
+
+    # Optional index snapshot on the Hugging Face Hub
+    index_hf_repo_id: str | None = None
+    index_hf_path: str = "latest"
+
+    # Abuse protection
+    rate_limit_max_requests: int = 30
+    rate_limit_window_seconds: int = 60
+    sse_keepalive_seconds: float = 10.0
+
+    # Generation
+    max_answer_tokens: int = 700
+    answer_temperature: float = 0.2
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()

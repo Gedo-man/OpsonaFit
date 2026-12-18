@@ -17,10 +17,10 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from app.hybrid_retriever import HybridRetriever  # noqa: E402
-from app.retriever import Retriever  # noqa: E402
 from eval.enterprise_metrics import summarize  # noqa: E402
 from ingest.corpus import load_chunks  # noqa: E402
+from raqa.retrieval.dense import Retriever  # noqa: E402
+from raqa.retrieval.hybrid import HybridRetriever  # noqa: E402
 
 
 def _rows_for(retriever, questions: list[dict], k: int) -> list[dict]:

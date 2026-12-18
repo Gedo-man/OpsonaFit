@@ -3,7 +3,7 @@
 Build data/open_textbook_chunks.jsonl from a small allowlist of open-access URLs.
 
 Run from repo root:
-  python scripts/build_open_kb_jsonl.py
+  python -m ingest.fetch_textbook
 
 Requires: requests, beautifulsoup4 (already in project requirements).
 """
@@ -12,20 +12,34 @@ from __future__ import annotations
 
 import hashlib
 import json
-import os
 import sys
 from pathlib import Path
 
 import requests
 from bs4 import BeautifulSoup
 
-# Curated open Pressbooks / similar (same domain family as build_rag_database.py).
+# Curated open Pressbooks / similar .
 SOURCES: list[tuple[str, str]] = [
-    ("Nutrition and Health", "https://openwa.pressbooks.pub/nutritionscience2e0630/chapter/1a-nutrition-and-health/"),
-    ("Classification of Nutrients", "https://openwa.pressbooks.pub/nutritionscience2e0630/chapter/1c-classification-of-nutrients/"),
-    ("Protein in Foods and Recommendations", "https://openwa.pressbooks.pub/nutritionscience2e0630/chapter/6c-protein-in-foods-and-dietary-recommendations/"),
-    ("Fuel Sources for Exercise", "https://openwa.pressbooks.pub/nutritionscience2e0630/chapter/10b-fuel-sources-exercise/"),
-    ("Nutrient Needs of Athletes", "https://openwa.pressbooks.pub/nutritionscience2e0630/chapter/10c-nutrient-needs-athletes/"),
+    (
+        "Nutrition and Health",
+        "https://openwa.pressbooks.pub/nutritionscience2e0630/chapter/1a-nutrition-and-health/",
+    ),
+    (
+        "Classification of Nutrients",
+        "https://openwa.pressbooks.pub/nutritionscience2e0630/chapter/1c-classification-of-nutrients/",
+    ),
+    (
+        "Protein in Foods and Recommendations",
+        "https://openwa.pressbooks.pub/nutritionscience2e0630/chapter/6c-protein-in-foods-and-dietary-recommendations/",
+    ),
+    (
+        "Fuel Sources for Exercise",
+        "https://openwa.pressbooks.pub/nutritionscience2e0630/chapter/10b-fuel-sources-exercise/",
+    ),
+    (
+        "Nutrient Needs of Athletes",
+        "https://openwa.pressbooks.pub/nutritionscience2e0630/chapter/10c-nutrient-needs-athletes/",
+    ),
 ]
 
 CHUNK_CHARS = 900

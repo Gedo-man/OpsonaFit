@@ -6,9 +6,9 @@ import re
 from collections import Counter, defaultdict
 from typing import Dict, List, Sequence
 
-from app.chunk_hash import content_sha256
-from app.retriever import Retriever
-from app.telemetry import get_tracer
+from raqa.retrieval.chunk_hash import content_sha256
+from raqa.retrieval.dense import Retriever
+from raqa.telemetry import get_tracer
 
 logger = logging.getLogger("nutrition-raqa.hybrid_retriever")
 
@@ -208,7 +208,9 @@ class HybridRetriever(Retriever):
                 for rank, hit in enumerate(dense_hits, start=1):
                     hit_copy = dict(hit)
                     hit_id = str(hit_copy.get("id", f"dense-{rank}"))
-                    hit_copy["dense_score"] = float(hit_copy.get("dense_score", hit_copy.get("score", 0.0)))
+                    hit_copy["dense_score"] = float(
+                        hit_copy.get("dense_score", hit_copy.get("score", 0.0))
+                    )
                     hit_copy["dense_rank"] = rank
                     hit_copy["fusion_score"] = 1.0 / (self.rrf_k + rank)
                     candidates[hit_id] = hit_copy
@@ -244,7 +246,7 @@ class HybridRetriever(Retriever):
                     pairs = [(query, str(row.get("text", ""))) for row in shortlist]
                     try:
                         rerank_scores = reranker.predict(pairs)
-                        for row, score in zip(shortlist, rerank_scores):
+                        for row, score in zip(shortlist, rerank_scores, strict=True):
                             row["rerank_score"] = float(score)
                         shortlist.sort(
                             key=lambda item: (

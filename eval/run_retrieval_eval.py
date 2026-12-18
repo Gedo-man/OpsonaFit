@@ -66,10 +66,7 @@ def answer_supported(hits: Sequence[Dict[str, Any]], gold_ids: Sequence[str], an
     if not answer:
         return False
     gold = set(gold_ids)
-    return any(
-        h.get("id") in gold and answer in str(h.get("text", ""))
-        for h in hits
-    )
+    return any(h.get("id") in gold and answer in str(h.get("text", "")) for h in hits)
 
 
 def keyword_hit(retrieved_texts: Sequence[str], keywords: Sequence[str]) -> bool:
@@ -83,7 +80,7 @@ def keyword_hit(retrieved_texts: Sequence[str], keywords: Sequence[str]) -> bool
 def build_retriever(index_dir: Optional[Path], corpus_paths: List[Path], model_name: str):
     # Local import so `python -c` help / dry checks stay light if deps missing
     sys.path.insert(0, str(ROOT))
-    from app.retriever import Retriever
+    from raqa.retrieval.dense import Retriever
 
     retriever = Retriever(model_name=model_name)
     if index_dir is not None:
@@ -141,7 +138,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         if not g.get("id") or not g.get("question"):
             broken.append(str(g.get("id")))
             continue
-        if not answer_in_named_docs(corpus, list(g.get("gold_doc_ids") or []), str(g.get("answer", ""))):
+        if not answer_in_named_docs(
+            corpus, list(g.get("gold_doc_ids") or []), str(g.get("answer", ""))
+        ):
             broken.append(str(g.get("id")))
     if broken:
         print(f"ERROR: gold answer missing from named chunk: {broken}", file=sys.stderr)
@@ -151,7 +150,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     print(f"Loaded {len(gold)} gold questions from {args.gold} ({n_with_ids} with gold_doc_ids)")
 
     if args.dry_run:
-        print("Dry-run OK. Every answer string is in its named chunk. No retrieval scores computed.")
+        print(
+            "Dry-run OK. Every answer string is in its named chunk. No retrieval scores computed."
+        )
         return 0
 
     retriever = build_retriever(args.index_dir, DEFAULT_CORPUS, args.model)
@@ -171,7 +172,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         recall_scores.append(r)
         support_scores.append(1.0 if supported else 0.0)
         status = "HIT" if r >= 1.0 else "MISS"
-        print(f"  [{status}] {g['id']}: recall@{args.k}={r:.0f} answer_in_hit={supported} retrieved={ids}")
+        print(
+            f"  [{status}] {g['id']}: recall@{args.k}={r:.0f} answer_in_hit={supported} retrieved={ids}"
+        )
         per_item.append(
             {
                 "id": g["id"],

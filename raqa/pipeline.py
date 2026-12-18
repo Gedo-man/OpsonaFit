@@ -1,0 +1,144 @@
+"""The question-answering pipeline, as a stream of events.
+
+    classify -> (crisis | social | question)
+    question -> retrieve -> abstain if nothing relevant -> generate with citations
+
+Each step yields an event dict. The streaming endpoint forwards them as they
+happen; the JSON endpoint collects them into one response.
+"""
+
+from __future__ import annotations
+
+import logging
+from collections.abc import Iterator
+from dataclasses import dataclass
+from typing import Any, Protocol
+
+from raqa import prompts
+from raqa.llm.openai_compat import ProviderError
+from raqa.llm.router import LLMRouter, NoModelAvailable
+from raqa.safety import Intent, classify
+
+logger = logging.getLogger("raqa.pipeline")
+
+Event = dict[str, Any]
+
+SOURCE_FIELDS = ("id", "title", "source_title", "source_url", "license", "license_url", "text")
+
+
+class SupportsRetrieve(Protocol):
+    def retrieve(self, query: str, k: int = 3) -> list[dict]: ...
+
+
+def dense_score(hit: dict) -> float:
+    """Cosine similarity of a hit, or 0 for a keyword-only (BM25) hit.
+
+    The relevance threshold is defined on cosine similarity. A hybrid hit found
+    only by BM25 carries a BM25 score on a different scale, so it must not be
+    compared with the threshold.
+    """
+    if "dense_score" in hit:
+        return float(hit["dense_score"])
+    if hit.get("score_type", "dense") == "dense":
+        return float(hit.get("score", 0.0))
+    return 0.0
+
+
+@dataclass
+class Answerer:
+    retriever: SupportsRetrieve
+    router: LLMRouter
+    relevance_threshold: float = 0.4
+    temperature: float = 0.2
+    max_tokens: int = 700
+
+    def run(self, question: str, k: int = 4, llm_id: str | None = None) -> Iterator[Event]:
+        intent = classify(question)
+        yield {"type": "meta", "intent": intent.value}
+
+        if intent is Intent.CRISIS:
+            yield from self._fixed(prompts.CRISIS_REPLY)
+            return
+
+        if intent is Intent.SOCIAL:
+            yield from self._social(question, llm_id)
+            return
+
+        hits = self.retriever.retrieve(question, k=k)
+        best = max((dense_score(h) for h in hits), default=0.0)
+        if best < self.relevance_threshold:
+            logger.info("Abstaining: best cosine %.3f < %.3f", best, self.relevance_threshold)
+            yield from self._fixed(prompts.ABSTAIN_REPLY, abstained=True, best_score=best)
+            return
+
+        sources = [
+            {"n": n, **{f: h.get(f, "") for f in SOURCE_FIELDS}, "score": dense_score(h)}
+            for n, h in enumerate(hits, start=1)
+        ]
+        yield {"type": "sources", "sources": sources}
+        yield from self._generate(prompts.answer_messages(question, hits), llm_id)
+
+    # ------------------------------------------------------------------ helpers
+
+    def _fixed(self, text: str, abstained: bool = False, **extra: Any) -> Iterator[Event]:
+        yield {"type": "token", "text": text}
+        yield {"type": "done", "answer": text, "abstained": abstained, **extra}
+
+    def _social(self, question: str, llm_id: str | None) -> Iterator[Event]:
+        if not self.router.models():
+            yield from self._fixed(prompts.SOCIAL_NO_MODEL)
+            return
+        yield from self._generate(
+            prompts.social_messages(question), llm_id, fallback=prompts.SOCIAL_NO_MODEL
+        )
+
+    def _generate(
+        self, messages: list[dict[str, str]], llm_id: str | None, fallback: str | None = None
+    ) -> Iterator[Event]:
+        try:
+            model = self.router.resolve(llm_id)
+        except NoModelAvailable as exc:
+            yield {"type": "error", "message": str(exc)}
+            return
+        yield {"type": "model", "id": model}
+
+        parts: list[str] = []
+        try:
+            for piece in self.router.stream(
+                model, messages, temperature=self.temperature, max_tokens=self.max_tokens
+            ):
+                parts.append(piece)
+                yield {"type": "token", "text": piece}
+        except ProviderError as exc:
+            logger.warning("%s", exc)
+            if fallback and not parts:
+                yield from self._fixed(fallback)
+                return
+            yield {"type": "error", "message": exc.user_message()}
+            return
+        except Exception:
+            logger.exception("Generation failed")
+            if fallback and not parts:
+                yield from self._fixed(fallback)
+                return
+            yield {"type": "error", "message": "Something went wrong while writing the answer."}
+            return
+        yield {"type": "done", "answer": "".join(parts).strip(), "abstained": False}
+
+    def answer(self, question: str, k: int = 4, llm_id: str | None = None) -> dict[str, Any]:
+        """Run the pipeline to completion and return one JSON-friendly result."""
+        result: dict[str, Any] = {"question": question, "sources": [], "answer": None}
+        for event in self.run(question, k, llm_id):
+            kind = event["type"]
+            if kind == "meta":
+                result["intent"] = event["intent"]
+            elif kind == "sources":
+                result["sources"] = event["sources"]
+            elif kind == "model":
+                result["model"] = event["id"]
+            elif kind == "done":
+                result["answer"] = event["answer"]
+                result["abstained"] = event.get("abstained", False)
+            elif kind == "error":
+                result["error"] = event["message"]
+        return result

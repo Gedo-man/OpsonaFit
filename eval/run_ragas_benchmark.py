@@ -28,7 +28,9 @@ def _load_jsonl(path: Path) -> list[dict]:
             if not line.strip():
                 continue
             row = json.loads(line)
-            missing = [key for key in ("question", "answer", "contexts", "ground_truth") if key not in row]
+            missing = [
+                key for key in ("question", "answer", "contexts", "ground_truth") if key not in row
+            ]
             if missing:
                 raise SystemExit(f"{path}:{line_number}: missing {missing}")
             if not isinstance(row["contexts"], list):

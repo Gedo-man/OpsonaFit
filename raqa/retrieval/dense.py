@@ -120,11 +120,7 @@ class Retriever:
         if self.index is None:
             raise RuntimeError("Index not built or loaded")
         existing_ids = {m.get("id") for m in self.meta}
-        existing_hashes = {
-            m.get("content_sha256")
-            for m in self.meta
-            if m.get("content_sha256")
-        }
+        existing_hashes = {m.get("content_sha256") for m in self.meta if m.get("content_sha256")}
         filtered: List[Dict] = []
         for c in chunks:
             cid = c.get("id")
@@ -142,9 +138,7 @@ class Retriever:
             return 0
         texts = [c.get("text", "") for c in filtered]
         with self._lock:
-            emb = self.encoder.encode(
-                texts, convert_to_numpy=True, normalize_embeddings=True
-            )
+            emb = self.encoder.encode(texts, convert_to_numpy=True, normalize_embeddings=True)
             self.index.add(emb)
             for c in filtered:
                 self.meta.append(self._metadata_from_row(c, len(self.meta)))
@@ -166,13 +160,11 @@ class Retriever:
         if self.index is None:
             raise RuntimeError("Index not built or loaded")
         with self._lock:
-            q_emb = self.encoder.encode(
-                [query], convert_to_numpy=True, normalize_embeddings=True
-            )
-            D, I = self.index.search(q_emb, k)
+            q_emb = self.encoder.encode([query], convert_to_numpy=True, normalize_embeddings=True)
+            scores, ids = self.index.search(q_emb, k)
             meta_snapshot = list(self.meta)
         results = []
-        for score, idx in zip(D[0], I[0]):
+        for score, idx in zip(scores[0], ids[0], strict=True):
             if idx < 0:
                 continue
             if idx >= len(meta_snapshot):

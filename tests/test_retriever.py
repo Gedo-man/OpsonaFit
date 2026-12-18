@@ -74,8 +74,8 @@ def test_build_index_and_retrieve_returns_hits(tiny_jsonl: Path):
     mock_st = MagicMock()
     mock_st.encode.side_effect = _keyword_encoder
 
-    with patch("app.retriever.SentenceTransformer", return_value=mock_st):
-        from app.retriever import Retriever
+    with patch("raqa.retrieval.dense.SentenceTransformer", return_value=mock_st):
+        from raqa.retrieval.dense import Retriever
 
         retriever = Retriever(model_name="mock-model")
         retriever.load_documents(str(tiny_jsonl))
@@ -93,8 +93,8 @@ def test_retrieve_hydration_prefers_hydration_doc(tiny_jsonl: Path):
     mock_st = MagicMock()
     mock_st.encode.side_effect = _keyword_encoder
 
-    with patch("app.retriever.SentenceTransformer", return_value=mock_st):
-        from app.retriever import Retriever
+    with patch("raqa.retrieval.dense.SentenceTransformer", return_value=mock_st):
+        from raqa.retrieval.dense import Retriever
 
         retriever = Retriever(model_name="mock-model")
         retriever.load_documents(str(tiny_jsonl))
@@ -108,8 +108,8 @@ def test_build_index_requires_documents():
     mock_st = MagicMock()
     mock_st.encode.side_effect = _keyword_encoder
 
-    with patch("app.retriever.SentenceTransformer", return_value=mock_st):
-        from app.retriever import Retriever
+    with patch("raqa.retrieval.dense.SentenceTransformer", return_value=mock_st):
+        from raqa.retrieval.dense import Retriever
 
         retriever = Retriever(model_name="mock-model")
         with pytest.raises(ValueError, match="No documents"):

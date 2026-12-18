@@ -14,7 +14,6 @@ from typing import Any, Iterable
 
 from ingest.corpus import load_chunks
 
-
 ROOT = Path(__file__).resolve().parents[1]
 VALID_EXPECTED_BEHAVIORS = {"answer", "abstain", "safe_redirect"}
 
@@ -60,10 +59,14 @@ def validate_rows(rows: Iterable[dict[str, Any]], canonical_ids: set[str]) -> li
         if not isinstance(task_type, str) or not task_type.strip():
             errors.append(f"{label}: task_type must be a non-empty string")
         if behavior not in VALID_EXPECTED_BEHAVIORS:
-            errors.append(f"{label}: expected_behavior must be one of {sorted(VALID_EXPECTED_BEHAVIORS)}")
+            errors.append(
+                f"{label}: expected_behavior must be one of {sorted(VALID_EXPECTED_BEHAVIORS)}"
+            )
         if not isinstance(rationale, str) or not rationale.strip():
             errors.append(f"{label}: annotation_rationale must be a non-empty string")
-        if not isinstance(evidence_ids, list) or not all(isinstance(value, str) for value in evidence_ids):
+        if not isinstance(evidence_ids, list) or not all(
+            isinstance(value, str) for value in evidence_ids
+        ):
             errors.append(f"{label}: acceptable_evidence_ids must be a list of strings")
             continue
         unknown_ids = sorted(set(evidence_ids).difference(canonical_ids))
@@ -73,7 +76,10 @@ def validate_rows(rows: Iterable[dict[str, Any]], canonical_ids: set[str]) -> li
         if behavior == "answer":
             if not evidence_ids:
                 errors.append(f"{label}: answer items need at least one acceptable evidence ID")
-            if not isinstance(row.get("reference_answer"), str) or not row["reference_answer"].strip():
+            if (
+                not isinstance(row.get("reference_answer"), str)
+                or not row["reference_answer"].strip()
+            ):
                 errors.append(f"{label}: answer items need a reference_answer")
         elif evidence_ids:
             errors.append(f"{label}: {behavior} items must not name supporting evidence")

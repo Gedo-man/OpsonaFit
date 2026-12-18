@@ -12,7 +12,6 @@ import json
 from pathlib import Path
 from typing import Any
 
-
 ROOT = Path(__file__).resolve().parents[1]
 # data/corpus_sources.json lists each source file, its URL, and its license.
 # A source is loaded only when included_in_canonical_corpus is true.
@@ -81,9 +80,7 @@ def load_registry(path: Path = CORPUS_REGISTRY_PATH) -> list[dict[str, Any]]:
         if source["included_in_canonical_corpus"]:
             for field in ("source_title", "source_url", "license", "license_url"):
                 if not isinstance(source[field], str) or not source[field].strip():
-                    raise CorpusContractError(
-                        f"Canonical corpus {corpus_id} is missing {field}"
-                    )
+                    raise CorpusContractError(f"Canonical corpus {corpus_id} is missing {field}")
             if source["provenance_status"] != "verified":
                 raise CorpusContractError(
                     f"Canonical corpus {corpus_id} must have verified provenance"
@@ -91,7 +88,9 @@ def load_registry(path: Path = CORPUS_REGISTRY_PATH) -> list[dict[str, Any]]:
     return corpora
 
 
-def load_chunks(root: Path = ROOT, registry_path: Path = CORPUS_REGISTRY_PATH) -> list[dict[str, Any]]:
+def load_chunks(
+    root: Path = ROOT, registry_path: Path = CORPUS_REGISTRY_PATH
+) -> list[dict[str, Any]]:
     """Load chunk dicts from the source files the registry includes.
 
     Each dict gets corpus_id, source_title, source_url, license, license_url,
