@@ -1,0 +1,139 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { type About, type ModelInfo, askStream, getAbout, getModels } from './api'
+import { AboutDialog } from './components/AboutDialog'
+import { Composer } from './components/Composer'
+import { EmptyState } from './components/EmptyState'
+import { Header } from './components/Header'
+import { Message, type Turn } from './components/Message'
+import { SourcesPanel } from './components/SourcesPanel'
+
+type Theme = 'light' | 'dark'
+
+function initialTheme(): Theme {
+  const saved = localStorage.getItem('theme')
+  if (saved === 'light' || saved === 'dark') return saved
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+}
+
+export default function App() {
+  const [turns, setTurns] = useState<Turn[]>([])
+  const [models, setModels] = useState<ModelInfo[]>([])
+  const [model, setModel] = useState<string | null>(null)
+  const [about, setAbout] = useState<About | null>(null)
+  const [aboutOpen, setAboutOpen] = useState(false)
+  const [panel, setPanel] = useState<{ turnId: string; n: number | null } | null>(null)
+  const [theme, setTheme] = useState<Theme>(initialTheme)
+  const abortRef = useRef<AbortController | null>(null)
+  const endRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    getModels()
+      .then((r) => {
+        setModels(r.models)
+        setModel(r.default)
+      })
+      .catch(() => setModels([]))
+    getAbout().then(setAbout).catch(() => setAbout(null))
+  }, [])
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme
+    localStorage.setItem('theme', theme)
+  }, [theme])
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
+  }, [turns])
+
+  const update = (id: string, patch: (t: Turn) => Partial<Turn>) =>
+    setTurns((all) => all.map((t) => (t.id === id ? { ...t, ...patch(t) } : t)))
+
+  const ask = useCallback(
+    async (question: string) => {
+      abortRef.current?.abort()
+      const controller = new AbortController()
+      abortRef.current = controller
+      const id = crypto.randomUUID()
+      setTurns((all) => [...all, { id, question, answer: '', sources: [], status: 'waiting' }])
+
+      try {
+        await askStream(
+          { question, llm_id: model },
+          (e) => {
+            switch (e.type) {
+              case 'meta':
+                return update(id, () => ({ intent: e.intent }))
+              case 'sources':
+                setPanel((p) => p ?? (window.innerWidth > 1100 ? { turnId: id, n: null } : null))
+                return update(id, () => ({ sources: e.sources }))
+              case 'model':
+                return update(id, () => ({ model: e.id }))
+              case 'token':
+                return update(id, (t) => ({ answer: t.answer + e.text, status: 'streaming' }))
+              case 'done':
+                return update(id, () => ({ answer: e.answer, abstained: e.abstained, status: 'done' }))
+              case 'error':
+                return update(id, () => ({ status: 'error', error: e.message }))
+            }
+          },
+          controller.signal,
+        )
+      } catch (err) {
+        if (controller.signal.aborted) {
+          update(id, (t) => ({ status: 'done', answer: t.answer || 'Stopped.' }))
+        } else {
+          update(id, () => ({ status: 'error', error: err instanceof Error ? err.message : String(err) }))
+        }
+      } finally {
+        update(id, (t) => (t.status === 'waiting' || t.status === 'streaming' ? { status: 'done' } : {}))
+      }
+    },
+    [model],
+  )
+
+  const busy = turns.some((t) => t.status === 'waiting' || t.status === 'streaming')
+  const panelTurn = panel ? turns.find((t) => t.id === panel.turnId) : undefined
+  const labelOf = (id?: string) => models.find((m) => m.id === id)?.label
+
+  return (
+    <div className={`app ${panelTurn?.sources.length ? 'with-panel' : ''}`}>
+      <Header
+        models={models}
+        model={model}
+        onModel={setModel}
+        onAbout={() => setAboutOpen(true)}
+        onNew={() => {
+          abortRef.current?.abort()
+          setTurns([])
+          setPanel(null)
+        }}
+        theme={theme}
+        onTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+      />
+      <main className="main">
+        <div className="thread">
+          {turns.length === 0 ? (
+            <EmptyState onAsk={ask} />
+          ) : (
+            turns.map((t) => (
+              <Message
+                key={t.id}
+                turn={t}
+                modelLabel={labelOf(t.model)}
+                activeSource={panel?.turnId === t.id ? panel.n : null}
+                onCite={(turnId, n) => setPanel({ turnId, n })}
+                onRetry={ask}
+              />
+            ))
+          )}
+          <div ref={endRef} />
+        </div>
+        {panelTurn && panelTurn.sources.length > 0 && (
+          <SourcesPanel sources={panelTurn.sources} active={panel?.n ?? null} onClose={() => setPanel(null)} />
+        )}
+      </main>
+      <Composer busy={busy} onSend={ask} onStop={() => abortRef.current?.abort()} />
+      <AboutDialog open={aboutOpen} about={about} models={models} onClose={() => setAboutOpen(false)} />
+    </div>
+  )
+}

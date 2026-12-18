@@ -1,0 +1,72 @@
+import type { Source } from '../api'
+import { renderAnswer } from '../lib/renderAnswer'
+
+export interface Turn {
+  id: string
+  question: string
+  answer: string
+  sources: Source[]
+  intent?: 'question' | 'social' | 'crisis'
+  model?: string
+  status: 'waiting' | 'streaming' | 'done' | 'error'
+  abstained?: boolean
+  error?: string
+}
+
+interface Props {
+  turn: Turn
+  modelLabel?: string
+  activeSource: number | null
+  onCite: (turnId: string, n: number) => void
+  onRetry: (q: string) => void
+}
+
+export function Message({ turn, modelLabel, activeSource, onCite, onRetry }: Props) {
+  const nums = turn.sources.map((s) => s.n)
+  const notice = turn.intent === 'crisis' ? 'crisis' : turn.abstained ? 'abstain' : null
+
+  return (
+    <article className="turn">
+      <div className="question">{turn.question}</div>
+      <div className={`answer ${notice ? `notice ${notice}` : ''}`} aria-busy={turn.status !== 'done'}>
+        {turn.status === 'waiting' && (
+          <div className="thinking">
+            <span className="dots" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+            </span>
+            {turn.sources.length ? `Found ${turn.sources.length} passages. Writing the answer…` : 'Searching the textbook…'}
+          </div>
+        )}
+        {notice === 'abstain' && <div className="notice-title">Not in the textbook</div>}
+        {notice === 'crisis' && <div className="notice-title">Please get help now</div>}
+        {turn.answer && <div className="prose">{renderAnswer(turn.answer, (n) => onCite(turn.id, n), nums)}</div>}
+        {turn.status === 'streaming' && <span className="caret" aria-hidden="true" />}
+        {turn.status === 'error' && (
+          <div className="error-row">
+            <span>{turn.error}</span>
+            <button className="ghost" onClick={() => onRetry(turn.question)}>
+              Try again
+            </button>
+          </div>
+        )}
+        {turn.sources.length > 0 && (
+          <div className="source-chips" aria-label="Sources">
+            {turn.sources.map((s) => (
+              <button
+                key={s.n}
+                className={`chip ${activeSource === s.n ? 'active' : ''}`}
+                onClick={() => onCite(turn.id, s.n)}
+                title={s.title}
+              >
+                <b>{s.n}</b> {s.title || s.source_title}
+              </button>
+            ))}
+          </div>
+        )}
+        {turn.status === 'done' && modelLabel && <div className="meta">Written by {modelLabel}</div>}
+      </div>
+    </article>
+  )
+}

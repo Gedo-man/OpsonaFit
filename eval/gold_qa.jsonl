@@ -1,6 +1,3 @@
-{"id": "g01", "question": "How much protein should I aim for after resistance training?", "gold_doc_ids": ["d1"], "answer": "20-40g of high-quality protein", "keywords": []}
-{"id": "g02", "question": "How does a small loss of body fluid affect endurance?", "gold_doc_ids": ["d2"], "answer": "Even 2% bodyweight loss in fluids can reduce endurance", "keywords": []}
-{"id": "g03", "question": "Which creatine form does the corpus call one of the most studied supplements?", "gold_doc_ids": ["d3"], "answer": "Creatine monohydrate is one of the most studied supplements", "keywords": []}
 {"id": "g04", "question": "How does the Academy of Nutrition and Dietetics describe food?", "gold_doc_ids": ["open-4d25572fe537-c0"], "answer": "Food is essential—it provides vital nutrients for survival", "keywords": []}
 {"id": "g05", "question": "Which chronic diseases does the nutrition chapter connect to food intake?", "gold_doc_ids": ["open-4d25572fe537-c1"], "answer": "heart disease and type 2 diabetes", "keywords": []}
 {"id": "g06", "question": "What does the WHO say nutrition is related to for infants, children, and mothers?", "gold_doc_ids": ["open-4d25572fe537-c2"], "answer": "improved infant, child and maternal health", "keywords": []}

@@ -31,7 +31,6 @@ from typing import Any, Dict, List, Optional, Sequence, Set
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_GOLD = ROOT / "eval" / "gold_qa.jsonl"
 DEFAULT_CORPUS = [
-    ROOT / "data" / "nutrition_qa.jsonl",
     ROOT / "data" / "open_textbook_chunks.jsonl",
     ROOT / "data" / "pressbooks_chapters.jsonl",
 ]

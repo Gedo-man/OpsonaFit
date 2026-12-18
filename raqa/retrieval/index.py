@@ -48,10 +48,13 @@ def load_or_build(settings: Settings) -> Retriever:
 
     if index_path.exists() and meta_path.exists() and checksum_matches(expected, checksum_path):
         retriever.load_index_from_disk(str(index_path), str(meta_path))
-        logger.info("Loaded index from %s (%d chunks)", index_dir, len(retriever.meta))
-        return retriever
-
-    if index_path.exists() or meta_path.exists():
+        # The manifest describes the corpus, not the files next to it: a copied
+        # or half-written index can sit beside a valid manifest. Check the rows.
+        if [m.get("id") for m in retriever.meta] == [c["id"] for c in chunks]:
+            logger.info("Loaded index from %s (%d chunks)", index_dir, len(chunks))
+            return retriever
+        logger.warning("Index rows do not match the corpus; rebuilding")
+    elif index_path.exists() or meta_path.exists():
         logger.warning("Index on disk is stale for this corpus; rebuilding")
     retriever.load_document_rows(chunks)
     retriever.build_index()

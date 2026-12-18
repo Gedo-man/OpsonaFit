@@ -1,50 +1,14 @@
 {
   "k": 5,
-  "n": 52,
+  "n": 49,
   "gold": "eval/gold_qa.jsonl",
   "model": "all-MiniLM-L6-v2",
-  "recall_at_k": 0.923077,
-  "recall_hits": 48,
-  "answer_in_retrieved_gold_doc": 0.923077,
-  "answer_supported_hits": 48,
+  "recall_at_k": 0.918367,
+  "recall_hits": 45,
+  "answer_in_retrieved_gold_doc": 0.918367,
+  "answer_supported_hits": 45,
   "note": "Recall@k is whether a gold document id is in the top k. answer_in_retrieved_gold_doc is whether that same hit contains the gold answer string. This is not an LLM citation score.",
   "items": [
-    {
-      "id": "g01",
-      "recall_hit": true,
-      "answer_in_retrieved_gold_doc": true,
-      "retrieved_ids": [
-        "d1",
-        "open-50bbb3a4752d-c6",
-        "open-977b1ecd771b-c1",
-        "open-50bbb3a4752d-c4",
-        "open-50bbb3a4752d-c7"
-      ]
-    },
-    {
-      "id": "g02",
-      "recall_hit": true,
-      "answer_in_retrieved_gold_doc": true,
-      "retrieved_ids": [
-        "d2",
-        "open-50bbb3a4752d-c13",
-        "open-50bbb3a4752d-c14",
-        "open-50bbb3a4752d-c12",
-        "open-50bbb3a4752d-c11"
-      ]
-    },
-    {
-      "id": "g03",
-      "recall_hit": true,
-      "answer_in_retrieved_gold_doc": true,
-      "retrieved_ids": [
-        "d3",
-        "open-50bbb3a4752d-c8",
-        "open-50bbb3a4752d-c10",
-        "open-56d7349e9e58-c3",
-        "pressbooks-dietary-reference-intakes-c7"
-      ]
-    },
     {
       "id": "g04",
       "recall_hit": true,
@@ -282,7 +246,7 @@
         "open-462665720f63-c5",
         "open-50bbb3a4752d-c11",
         "open-50bbb3a4752d-c16",
-        "d2"
+        "pressbooks-nutrition-in-older-adults-c0"
       ]
     },
     {
