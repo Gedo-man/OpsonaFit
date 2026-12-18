@@ -31,6 +31,11 @@ class Settings:
     embedding_model: str = os.getenv("EMBEDDING_MODEL", "all-MiniLM-L6-v2")
     relevance_threshold: float = float(os.getenv("RELEVANCE_THRESHOLD", "0.4"))
     default_k: int = int(os.getenv("TOP_K", "3"))
+    search_backend: str = os.getenv("SEARCH_BACKEND", "faiss")
+    reranker_model: str = os.getenv(
+        "RERANKER_MODEL", "cross-encoder/ms-marco-MiniLM-L-6-v2"
+    )
+    rerank_top_n: int = int(os.getenv("RERANK_TOP_N", "5"))
 
     # Research ingest is off on the request path. A user question must not
     # append chunks or upload the index. An explicit offline build may opt in.
@@ -44,12 +49,6 @@ class Settings:
     research_s2_limit: int = int(os.getenv("RESEARCH_S2_LIMIT", "5"))
     research_arxiv_limit: int = int(os.getenv("RESEARCH_ARXIV_LIMIT", "3"))
     research_pubmed_limit: int = int(os.getenv("RESEARCH_PUBMED_LIMIT", "5"))
-
-    # Extra JSONL merged at startup when no Hub index (optional)
-    extra_corpus_jsonl: str | None = os.getenv(
-        "EXTRA_CORPUS_JSONL",
-        "data/open_textbook_chunks.jsonl,data/pressbooks_chapters.jsonl",
-    )
 
     # Logging
     log_level: str = os.getenv("LOG_LEVEL", "INFO")

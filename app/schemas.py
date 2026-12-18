@@ -1,9 +1,15 @@
 from pydantic import BaseModel
 
+from app.config import get_settings
+
+
+_settings = get_settings()
+
 
 class QueryRequest(BaseModel):
     question: str
-    k: int = 3
+    k: int = _settings.default_k
+    llm_id: str | None = None
 
 
 class Doc(BaseModel):

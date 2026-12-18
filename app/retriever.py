@@ -1,6 +1,7 @@
 import json
 import os
 import threading
+from hashlib import sha256
 from typing import Dict, List, Optional
 
 import faiss
@@ -34,6 +35,15 @@ class Retriever:
                 docs.append(obj)
         self.docs = docs
 
+    def load_document_rows(self, rows: List[Dict]):
+        """Load already validated chunk rows without changing their boundaries.
+
+        Canonical ingestion owns chunking. Retrieval must consume those exact
+        rows so an application query and an evaluation run refer to the same
+        document identities and text.
+        """
+        self.docs = list(rows)
+
     def load_documents_many(self, paths: List[str]):
         """Load and concatenate multiple JSONL files (skips missing paths)."""
         merged: List[Dict] = []
@@ -63,21 +73,30 @@ class Retriever:
             self.index = index
             self.meta = []
             for i, d in enumerate(self.docs):
-                self.meta.append(
-                    {
-                        "id": d.get("id")
-                        or (
-                            f"{d.get('doc_id')}-c{d.get('chunk', i)}"
-                            if d.get("doc_id")
-                            else f"doc{i}"
-                        ),
-                        "title": d.get("title", ""),
-                        "text": d.get("text", ""),
-                        "source_url": d.get("source_url", ""),
-                        "license": d.get("license", ""),
-                        "external_id": d.get("external_id", d.get("id", f"doc{i}")),
-                    }
-                )
+                self.meta.append(self._metadata_from_row(d, i))
+
+    @staticmethod
+    def _metadata_from_row(row: Dict, index: int = 0) -> Dict:
+        """Keep research metadata aligned with its vector row."""
+        text = row.get("text", "") or ""
+        chunk_id = row.get("id") or (
+            f"{row.get('doc_id')}-c{row.get('chunk', index)}"
+            if row.get("doc_id")
+            else f"doc{index}"
+        )
+        metadata = {
+            "id": chunk_id,
+            "title": row.get("title", ""),
+            "text": row.get("text", ""),
+            "source_url": row.get("source_url", ""),
+            "license": row.get("license", ""),
+            "license_url": row.get("license_url", ""),
+            "external_id": row.get("external_id", chunk_id),
+            "corpus_id": row.get("corpus_id", ""),
+            "source_title": row.get("source_title", row.get("source", "")),
+            "content_sha256": row.get("content_sha256") or sha256(text.encode("utf-8")).hexdigest(),
+        }
+        return metadata
 
     def load_index_from_disk(self, index_path: str, meta_path: str):
         """Load a FAISS index and corresponding metadata (jsonl of chunks)."""
@@ -101,6 +120,11 @@ class Retriever:
         if self.index is None:
             raise RuntimeError("Index not built or loaded")
         existing_ids = {m.get("id") for m in self.meta}
+        existing_hashes = {
+            m.get("content_sha256")
+            for m in self.meta
+            if m.get("content_sha256")
+        }
         filtered: List[Dict] = []
         for c in chunks:
             cid = c.get("id")
@@ -109,7 +133,11 @@ class Retriever:
             text = (c.get("text") or "").strip()
             if not text:
                 continue
+            content_hash = c.get("content_sha256") or sha256(text.encode("utf-8")).hexdigest()
+            if content_hash in existing_hashes:
+                continue
             filtered.append(c)
+            existing_hashes.add(content_hash)
         if not filtered:
             return 0
         texts = [c.get("text", "") for c in filtered]
@@ -119,16 +147,7 @@ class Retriever:
             )
             self.index.add(emb)
             for c in filtered:
-                self.meta.append(
-                    {
-                        "id": c.get("id"),
-                        "title": c.get("title", ""),
-                        "text": c.get("text", ""),
-                        "source_url": c.get("source_url", ""),
-                        "license": c.get("license", ""),
-                        "external_id": c.get("external_id", c.get("id")),
-                    }
-                )
+                self.meta.append(self._metadata_from_row(c, len(self.meta)))
         return len(filtered)
 
     def save_index_to_disk(self, index_path: str, meta_path: str):

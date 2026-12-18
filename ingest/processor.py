@@ -60,6 +60,11 @@ def save_metadata(rows: List[Dict], path: Path):
 
 
 def build_from_jsonl(jsonl_path: Path, out_dir: Path, model_name: str = 'all-MiniLM-L6-v2'):
+    """Legacy helper for one-off data migration.
+
+    It rechunks its input and must not be used for canonical experiments. Use
+    ``python -m ingest.build_index`` for the supported index build path.
+    """
     out_dir.mkdir(parents=True, exist_ok=True)
     docs = load_jsonl(jsonl_path)
     texts = []
@@ -80,13 +85,27 @@ def build_from_jsonl(jsonl_path: Path, out_dir: Path, model_name: str = 'all-Min
     return out_dir / 'faiss.index', out_dir / 'meta.jsonl'
 
 
-if __name__ == '__main__':
-    import argparse
-    p = argparse.ArgumentParser()
-    p.add_argument('--jsonl', required=True, help='Input JSONL file with id,title,text')
-    p.add_argument('--out', default='data/index', help='Output directory for index and metadata')
-    p.add_argument('--model', default='all-MiniLM-L6-v2')
-    args = p.parse_args()
-    print('Building index... this may take a while on first run')
-    build_from_jsonl(Path(args.jsonl), Path(args.out), model_name=args.model)
-    print('Done')
+def build_from_chunk_rows(rows: List[Dict], out_dir: Path, model_name: str = 'all-MiniLM-L6-v2'):
+    """Build an index from already-chunked, validated canonical rows.
+
+    Unlike ``build_from_jsonl``, this function does not create new chunk
+    boundaries. It persists the supplied metadata unchanged so source identity
+    and content hashes remain aligned with FAISS vector positions.
+    """
+    if not rows:
+        raise ValueError("Cannot build an index from zero chunks")
+    texts = []
+    meta = []
+    for row in rows:
+        text = row.get('text', '')
+        if not isinstance(text, str) or not text.strip():
+            raise ValueError(f"Canonical chunk {row.get('id', '<unknown>')} has no text")
+        texts.append(text)
+        meta.append(dict(row))
+
+    out_dir.mkdir(parents=True, exist_ok=True)
+    embeddings = embed_texts(texts, model_name=model_name)
+    index = build_faiss_index(embeddings)
+    save_index(index, out_dir / 'faiss.index')
+    save_metadata(meta, out_dir / 'meta.jsonl')
+    return out_dir / 'faiss.index', out_dir / 'meta.jsonl'

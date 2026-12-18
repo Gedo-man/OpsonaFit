@@ -1,4 +1,3 @@
-from typing import List
 import asyncio
 import os
 import json
@@ -11,15 +10,24 @@ from typing import Deque, Dict
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse, JSONResponse, StreamingResponse, RedirectResponse
-from pydantic import BaseModel
 from groq import Groq
 
+from app.hybrid_retriever import HybridRetriever
 from app.retriever import Retriever
 from app.config import get_settings
+from app.telemetry import configure_telemetry
 from app import hub_index_store
 from app.hub_upload_scheduler import schedule_hub_index_upload
 from app.research_fetch import combined_research_chunks
 from app.llm_router import LLMRouter
+from app.schemas import QueryRequest
+from ingest.corpus import (
+    CorpusContractError,
+    checksum_matches,
+    load_chunks,
+    make_checksum,
+    save_checksum,
+)
 
 settings = get_settings()
 
@@ -30,12 +38,6 @@ logging.basicConfig(
 logger = logging.getLogger("nutrition-raqa")
 
 app = FastAPI(title="RAQA - Nutrition & Sports Health")
-
-
-class QueryRequest(BaseModel):
-    question: str
-    k: int = settings.default_k
-    llm_id: str | None = None
 
 
 retriever: Retriever | None = None
@@ -276,8 +278,13 @@ async def startup_event():
     index_dir = os.path.join(base_dir, "..", "data", "index")
     index_path = os.path.join(index_dir, "faiss.index")
     meta_path = os.path.join(index_dir, "meta.jsonl")
-    data_file = os.path.join(base_dir, "..", "data", "nutrition_qa.jsonl")
-    _index_paths = {"index_dir": index_dir, "index_path": index_path, "meta_path": meta_path}
+    checksum_path = os.path.join(index_dir, "corpus_manifest.json")
+    _index_paths = {
+        "index_dir": index_dir,
+        "index_path": index_path,
+        "meta_path": meta_path,
+        "checksum_path": checksum_path,
+    }
 
     os.makedirs(index_dir, exist_ok=True)
 
@@ -311,26 +318,46 @@ async def startup_event():
             "No LLM providers available — set GROQ_API_KEY, HF_TOKEN, and/or GEMINI_API_KEY."
         )
 
-    retriever = Retriever(model_name=settings.embedding_model)
+    if settings.search_backend.lower() == "hybrid":
+        retriever = HybridRetriever(
+            model_name=settings.embedding_model,
+            reranker_model=settings.reranker_model or None,
+            rerank_top_n=settings.rerank_top_n,
+        )
+        logger.info(
+            "Initialized hybrid retrieval backend (dense + sparse + optional rerank)"
+        )
+    else:
+        retriever = Retriever(model_name=settings.embedding_model)
 
-    if os.path.exists(index_path) and os.path.exists(meta_path):
+    configure_telemetry()
+
+    try:
+        chunks = load_chunks()
+    except CorpusContractError:
+        logger.exception("Corpus registry or chunk files failed during startup")
+        raise
+    expected_checksum = make_checksum(
+        chunks, embedding_model=settings.embedding_model
+    )
+    index_is_current = (
+        os.path.exists(index_path)
+        and os.path.exists(meta_path)
+        and checksum_matches(expected_checksum, checksum_path)
+    )
+
+    if index_is_current:
         retriever.load_index_from_disk(index_path, meta_path)
         logger.info("Loaded FAISS index from disk (%s)", meta_path)
     else:
-        paths: List[str] = [data_file]
-        extra = settings.extra_corpus_jsonl or ""
-        for part in extra.split(","):
-            part = part.strip()
-            if not part:
-                continue
-            extra_abs = part if os.path.isabs(part) else os.path.join(base_dir, "..", part)
-            if os.path.isfile(extra_abs):
-                paths.append(extra_abs)
-        retriever.load_documents_many(paths)
+        if os.path.exists(index_path) or os.path.exists(meta_path):
+            logger.warning("Ignoring stale index files; corpus checksum does not match")
+        retriever.load_document_rows(chunks)
         retriever.build_index()
-        logger.info("Built FAISS index from %s", paths)
+        logger.info("Built FAISS index from %s chunks", len(chunks))
         try:
             retriever.save_index_to_disk(index_path, meta_path)
+            save_checksum(expected_checksum, checksum_path)
         except OSError as e:
             logger.warning("Could not persist initial index to disk: %s", e)
 
@@ -572,6 +599,7 @@ async def health():
         "gemini_configured": bool(settings.gemini_api_key),
         "hub_index_repo": settings.index_hf_repo_id,
         "llm_options_count": len(opts),
+        "search_backend": settings.search_backend,
     }
 
 
