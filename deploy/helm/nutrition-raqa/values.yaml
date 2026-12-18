@@ -1,0 +1,42 @@
+image:
+  repository: ghcr.io/ak-kalashnikov/nutrition-raqa
+  tag: latest
+  pullPolicy: IfNotPresent
+
+replicaCount: 1
+
+# The image bundles llama.cpp and the model. Set startLlama: false and point
+# env.LOCAL_LLM_URL at a shared llama-server to run the model separately.
+startLlama: true
+llamaThreads: 2
+
+env:
+  SEARCH_BACKEND: hybrid
+  RELEVANCE_THRESHOLD: "0.4"
+  LOG_LEVEL: INFO
+
+# Optional hosted providers. Create the secret yourself, for example:
+#   kubectl create secret generic raqa-keys --from-literal=GROQ_API_KEY=...
+existingSecret: ""
+
+resources:
+  requests:
+    cpu: "1"
+    memory: 3Gi
+  limits:
+    cpu: "2"
+    memory: 6Gi
+
+service:
+  type: ClusterIP
+  port: 80
+
+ingress:
+  enabled: false
+  className: ""
+  host: raqa.example.com
+  tls: false
+
+podSecurityContext:
+  runAsUser: 1000
+  runAsNonRoot: true

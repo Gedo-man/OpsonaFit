@@ -63,3 +63,9 @@ def test_question_without_model_reports_error_but_keeps_sources():
 def test_prompt_numbers_sources():
     messages = prompts.answer_messages("q", [PROTEIN_HIT])
     assert "[1] Nutrition: Science and Everyday Application" in messages[1]["content"]
+
+
+def test_empty_model_output_is_an_error_not_a_blank_answer():
+    events = list(answerer([PROTEIN_HIT], FakeProvider(pieces=("", "  "))).run("How much protein?"))
+    assert events[-1]["type"] == "error"
+    assert not any(e["type"] == "done" for e in events)

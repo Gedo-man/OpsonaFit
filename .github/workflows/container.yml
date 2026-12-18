@@ -1,0 +1,77 @@
+name: Container
+
+# Build the all-in-one image, deploy it with the Helm chart on a throwaway
+# Kubernetes cluster (kind), and ask it real questions. On main, publish the
+# image to GitHub Container Registry.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      IMAGE: nutrition-raqa:ci
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          load: true
+          tags: ${{ env.IMAGE }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Run the container directly
+        run: |
+          docker run -d --name raqa -p 7860:7860 "$IMAGE"
+          for i in $(seq 1 60); do curl -fs localhost:7860/health && break; sleep 5; done
+          python3 deploy/smoke_test.py http://127.0.0.1:7860 || (docker logs raqa; exit 1)
+          docker rm -f raqa
+
+      - uses: azure/setup-helm@v4
+
+      - name: Lint chart
+        run: |
+          helm lint deploy/helm/nutrition-raqa
+          helm template t deploy/helm/nutrition-raqa --set ingress.enabled=true > /dev/null
+
+      - uses: helm/kind-action@v1
+        with:
+          cluster_name: raqa
+
+      - name: Deploy with Helm on kind
+        run: |
+          kind load docker-image "$IMAGE" --name raqa
+          helm install raqa deploy/helm/nutrition-raqa \
+            --set image.repository=nutrition-raqa --set image.tag=ci --set image.pullPolicy=Never \
+            --set resources.requests.cpu=500m --wait --timeout 10m
+          kubectl get pods -o wide
+
+      - name: Smoke test through the Service
+        run: |
+          kubectl port-forward svc/raqa-nutrition-raqa 8080:80 &
+          sleep 5
+          python3 deploy/smoke_test.py http://127.0.0.1:8080 || (kubectl logs deploy/raqa-nutrition-raqa; exit 1)
+
+      - name: Publish to GHCR
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          REPO="ghcr.io/${GITHUB_REPOSITORY,,}"
+          docker tag "$IMAGE" "$REPO:latest"
+          docker tag "$IMAGE" "$REPO:${GITHUB_SHA::7}"
+          docker push "$REPO:latest"
+          docker push "$REPO:${GITHUB_SHA::7}"

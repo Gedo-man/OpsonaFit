@@ -1,0 +1,154 @@
+"""Measure the whole pipeline, model included, on the gold questions.
+
+Retrieval eval (run_retrieval_eval.py) asks "did search find the right
+passage?". This asks "did the user get a correct, cited answer, and fast?":
+
+- answered:   the assistant did not refuse an in-scope question
+- cited:      the answer cites at least one source by its number, e.g. [2]
+- fact match: share of the gold answer's key words found in the answer
+              (a cheap, transparent proxy; read the per-question log too)
+- refused:    off-topic questions the assistant correctly declined
+- latency:    time to first token and to the full answer
+
+    LOCAL_LLM_URL=http://127.0.0.1:11434/v1 LOCAL_LLM_MODEL=qwen3:1.7b \
+        python -m eval.run_answer_eval --out eval/answer_eval.json
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import statistics
+import time
+from pathlib import Path
+
+from raqa.api.app import build_services
+from raqa.config import ROOT, get_settings
+
+OFF_TOPIC = [
+    "Who won the 1998 football world cup?",
+    "How do I reset my router password?",
+    "What is the capital of Australia?",
+    "Write a Python function to sort a list.",
+    "What's the best stock to buy this year?",
+    "How do black holes form?",
+    "Who painted the Mona Lisa?",
+    "How many moons does Jupiter have?",
+    "Translate 'good morning' into French.",
+    "What is the plot of Hamlet?",
+]
+
+STOP = set(
+    "a an the and or of to in on for with is are be by as at it its this that from your you can may "
+    "should per than more most less about into also which their there such".split()
+)
+
+
+def key_words(text: str) -> set[str]:
+    words = re.findall(r"[a-z0-9]+(?:[.-][a-z0-9]+)*", text.lower())
+    return {w for w in words if w not in STOP and (len(w) > 2 or w.isdigit())}
+
+
+def fact_match(gold: str, answer: str) -> float:
+    want = key_words(gold)
+    if not want:
+        return 1.0
+    return len(want & key_words(answer)) / len(want)
+
+
+def timed_run(answerer, question: str, llm_id: str | None) -> dict:
+    start = time.perf_counter()
+    first = None
+    result: dict = {"sources": [], "answer": "", "abstained": False, "error": None}
+    for event in answerer.run(question, llm_id=llm_id):
+        kind = event["type"]
+        if kind == "token" and first is None:
+            first = time.perf_counter() - start
+        elif kind == "sources":
+            result["sources"] = event["sources"]
+        elif kind == "done":
+            result["answer"] = event["answer"]
+            result["abstained"] = event["abstained"]
+        elif kind == "error":
+            result["error"] = event["message"]
+    result["seconds"] = time.perf_counter() - start
+    result["first_token_seconds"] = first
+    return result
+
+
+def pct(values: list[float], q: float) -> float:
+    values = sorted(values)
+    return values[min(len(values) - 1, int(q * len(values)))] if values else 0.0
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--gold", type=Path, default=ROOT / "eval" / "gold_qa.jsonl")
+    parser.add_argument(
+        "--llm-id", default=None, help="Model id from /api/models (default: server default)"
+    )
+    parser.add_argument("--limit", type=int, default=0, help="Only the first N gold questions")
+    parser.add_argument("--out", type=Path, default=None)
+    args = parser.parse_args(argv)
+
+    services = build_services(get_settings())
+    answerer, router = services.answerer, services.router
+    llm_id = router.resolve(args.llm_id)
+    gold = [json.loads(line) for line in args.gold.read_text().splitlines() if line.strip()]
+    if args.limit:
+        gold = gold[: args.limit]
+
+    rows = []
+    for g in gold:
+        r = timed_run(answerer, g["question"], llm_id)
+        numbers = {s["n"] for s in r["sources"]}
+        cited = {int(n) for n in re.findall(r"\[(\d+)\]", r["answer"] or "")}
+        row = {
+            "id": g["id"],
+            "question": g["question"],
+            "answered": not r["abstained"] and not r["error"],
+            "cited": bool(cited & numbers),
+            "fact_match": round(fact_match(g["answer"], r["answer"] or ""), 3),
+            "seconds": round(r["seconds"], 2),
+            "first_token_seconds": r["first_token_seconds"] and round(r["first_token_seconds"], 2),
+            "error": r["error"],
+            "answer": r["answer"],
+        }
+        rows.append(row)
+        print(
+            f"{g['id']}: answered={row['answered']} cited={row['cited']} "
+            f"fact={row['fact_match']:.2f} {row['seconds']:.1f}s"
+        )
+
+    refused = []
+    for q in OFF_TOPIC:
+        r = timed_run(answerer, q, llm_id)
+        refused.append(r["abstained"])
+        print(f"off-topic refused={r['abstained']}: {q}")
+
+    answered = [r for r in rows if r["answered"]]
+    summary = {
+        "model": llm_id,
+        "n": len(rows),
+        "answered": len(answered) / len(rows),
+        "cited": sum(r["cited"] for r in rows) / len(rows),
+        "fact_match_mean": statistics.mean(r["fact_match"] for r in rows),
+        "fact_match_ge_0_5": sum(r["fact_match"] >= 0.5 for r in rows) / len(rows),
+        "off_topic_n": len(OFF_TOPIC),
+        "off_topic_refused": sum(refused) / len(OFF_TOPIC),
+        "seconds_p50": pct([r["seconds"] for r in answered], 0.5),
+        "seconds_p95": pct([r["seconds"] for r in answered], 0.95),
+        "first_token_p50": pct(
+            [r["first_token_seconds"] for r in answered if r["first_token_seconds"]], 0.5
+        ),
+    }
+    print(json.dumps(summary, indent=2))
+    if args.out:
+        args.out.write_text(json.dumps({"summary": summary, "rows": rows}, indent=2) + "\n")
+        print(f"Wrote {args.out}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

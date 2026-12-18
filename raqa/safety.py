@@ -90,6 +90,11 @@ SOCIAL_PHRASES = (
     "how are you",
     "i need help",
     "help me",
+)
+
+# Pleasantries count only at the start of a message, so "Translate 'good
+# morning' into French" is treated as a (refused) question, not a greeting.
+GREETING_PREFIXES = (
     "thank you",
     "thanks",
     "good morning",
@@ -117,6 +122,10 @@ def classify(text: str) -> Intent:
         return Intent.CRISIS
     if _NUTRITION_RE.search(folded):
         return Intent.QUESTION
-    if folded in EXACT_GREETINGS or any(p in folded for p in SOCIAL_PHRASES):
+    if (
+        folded in EXACT_GREETINGS
+        or folded.startswith(GREETING_PREFIXES)
+        or any(p in folded for p in SOCIAL_PHRASES)
+    ):
         return Intent.SOCIAL
     return Intent.QUESTION

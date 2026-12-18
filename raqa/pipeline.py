@@ -123,7 +123,18 @@ class Answerer:
                 return
             yield {"type": "error", "message": "Something went wrong while writing the answer."}
             return
-        yield {"type": "done", "answer": "".join(parts).strip(), "abstained": False}
+        answer = "".join(parts).strip()
+        if not answer:
+            # Small models sometimes spend the whole token budget "thinking".
+            if fallback:
+                yield from self._fixed(fallback)
+                return
+            yield {
+                "type": "error",
+                "message": "The model returned an empty answer. Please try again.",
+            }
+            return
+        yield {"type": "done", "answer": answer, "abstained": False}
 
     def answer(self, question: str, k: int = 4, llm_id: str | None = None) -> dict[str, Any]:
         """Run the pipeline to completion and return one JSON-friendly result."""

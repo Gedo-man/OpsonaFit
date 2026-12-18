@@ -19,3 +19,9 @@ from raqa.safety import Intent, classify
 )
 def test_classify(text, intent):
     assert classify(text) is intent
+
+
+def test_greeting_inside_a_request_is_not_small_talk():
+    assert classify("Translate 'good morning' into French.") == Intent.QUESTION
+    assert classify("Good morning!") == Intent.SOCIAL
+    assert classify("thanks, that helped") == Intent.SOCIAL
