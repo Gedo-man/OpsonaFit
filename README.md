@@ -13,6 +13,8 @@ short_description: Truth-seeking nutrition answers, every claim cited
 
 **Truth-seeking nutrition answers, every claim cited.** *Opson* is ancient Greek for food.
 
+**Live demo:** [ak-kalashnikov-opsonafit.hf.space](https://ak-kalashnikov-opsonafit.hf.space) (free CPU, so the first answer after a quiet spell can take a minute).
+
 Ask a nutrition question and get a short answer written only from an open nutrition textbook, with every claim tied to a numbered source you can open. If the textbook doesn't cover the question, the assistant says so instead of guessing.
 
 It runs entirely on a CPU with a free 1.7B-parameter model, so it costs nothing to host. Hosted models (Groq, Gemini, Hugging Face) appear in the model picker only if you add a key.
