@@ -1,9 +1,9 @@
 import httpx
 import pytest
 
-from raqa.config import Settings
-from raqa.llm.openai_compat import OpenAICompatProvider, ProviderError
-from raqa.llm.router import LLMRouter, NoModelAvailable, build_providers
+from opsonafit.config import Settings
+from opsonafit.llm.openai_compat import OpenAICompatProvider, ProviderError
+from opsonafit.llm.router import LLMRouter, NoModelAvailable, build_providers
 from tests.fakes import FakeProvider
 
 

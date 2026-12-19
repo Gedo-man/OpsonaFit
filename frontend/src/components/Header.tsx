@@ -17,7 +17,7 @@ export function Header({ models, model, onModel, onAbout, onNew, theme, onTheme 
       <button className="brand" onClick={onNew} aria-label="Start a new conversation">
         <Logo />
         <span className="brand-text">
-          <span className="brand-name">Nutrition RAQA</span>
+          <span className="brand-name">OpsonaFit</span>
           <span className="brand-tag">Cited answers from an open textbook</span>
         </span>
       </button>

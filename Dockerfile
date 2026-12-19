@@ -37,15 +37,16 @@ ENV HOME=/home/app \
     HF_HOME=/home/app/.cache/huggingface \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
+    PYTHONPATH=/app/src \
     PATH=/opt/llama:$PATH \
     LD_LIBRARY_PATH=/opt/llama
 WORKDIR /app
 
 # Dependencies first so code changes don't reinstall torch.
 COPY pyproject.toml README.md ./
-RUN mkdir -p raqa ingest eval && touch raqa/__init__.py ingest/__init__.py eval/__init__.py \
+RUN mkdir -p src/opsonafit && touch src/opsonafit/__init__.py \
     && pip install torch --index-url https://download.pytorch.org/whl/cpu \
-    && pip install . && pip uninstall -y nutrition-raqa
+    && pip install . && pip uninstall -y opsonafit && rm -rf src
 
 COPY --from=llama /opt/llama /opt/llama
 
@@ -61,7 +62,7 @@ RUN chown -R app:app /app
 USER app
 # Download the embedding and reranker models and build the search index now,
 # so the first request is fast and the container works offline.
-RUN python -c "from raqa.config import get_settings; from raqa.retrieval.index import load_or_build; \
+RUN python -c "from opsonafit.config import get_settings; from opsonafit.retrieval.index import load_or_build; \
 r = load_or_build(get_settings()); print('index chunks:', len(r.meta))"
 
 ENV LOCAL_LLM_URL=http://127.0.0.1:8080/v1 \

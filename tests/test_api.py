@@ -5,10 +5,10 @@ import json
 import pytest
 from fastapi.testclient import TestClient
 
-from raqa.api.app import Services, create_app
-from raqa.config import Settings
-from raqa.llm.router import LLMRouter
-from raqa.pipeline import Answerer
+from opsonafit.api.app import Services, create_app
+from opsonafit.config import Settings
+from opsonafit.llm.router import LLMRouter
+from opsonafit.pipeline import Answerer
 from tests.fakes import FakeProvider, FakeRetriever
 
 

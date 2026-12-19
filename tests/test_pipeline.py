@@ -1,8 +1,8 @@
 from __future__ import annotations
 
-from raqa import prompts
-from raqa.llm.router import LLMRouter
-from raqa.pipeline import Answerer, dense_score
+from opsonafit import prompts
+from opsonafit.llm.router import LLMRouter
+from opsonafit.pipeline import Answerer, dense_score
 from tests.fakes import PROTEIN_HIT, FakeProvider, FakeRetriever
 
 

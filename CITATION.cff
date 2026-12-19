@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you use this software or its evaluation set, please cite it as below."
+title: "OpsonaFit: grounded nutrition question answering with a 1.7B model on a CPU"
+type: software
+authors:
+  - alias: ak-kalashnikov
+license: MIT
+version: 2.0.0
+date-released: 2026-12-19
+repository-code: "https://github.com/ak-kalashnikov/opsonafit"
+keywords:
+  - retrieval-augmented generation
+  - question answering
+  - hybrid retrieval
+  - small language models
+  - nutrition

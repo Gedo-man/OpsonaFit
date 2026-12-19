@@ -1,0 +1,6 @@
+apiVersion: v2
+name: opsonafit
+description: Cited nutrition Q&A with a small CPU language model
+type: application
+version: 0.1.0
+appVersion: "2.0.0"

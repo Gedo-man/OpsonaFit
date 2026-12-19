@@ -1,0 +1,56 @@
+name: Keep the demo awake
+
+# Free Hugging Face Spaces go to sleep after 48 hours without visitors.
+# This is a small educational demo, so to keep it reachable for reviewers we
+# visit it twice a day and, if it fell asleep anyway, ask Hugging Face to
+# restart it. It sends one request per run and nothing else.
+
+on:
+  schedule:
+    - cron: "23 5,17 * * *" # 05:23 and 17:23 UTC
+  workflow_dispatch:
+
+jobs:
+  wake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      SPACE_ID: ${{ vars.SPACE_ID }}
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+    steps:
+      - name: Check settings
+        run: |
+          if [ -z "$SPACE_ID" ] || [ -z "$HF_TOKEN" ]; then
+            echo "::error::Set repository variable SPACE_ID (owner/space) and secret HF_TOKEN."
+            exit 1
+          fi
+
+      - name: Wake the Space if needed, then wait for it to answer
+        run: |
+          pip install --quiet huggingface_hub
+          python - <<'PY'
+          import os, sys, time, urllib.request
+          from huggingface_hub import HfApi
+
+          api = HfApi(token=os.environ["HF_TOKEN"])
+          space = os.environ["SPACE_ID"]
+          stage = api.get_space_runtime(space).stage
+          print("stage:", stage)
+          if stage in ("SLEEPING", "PAUSED", "STOPPED", "RUNTIME_ERROR"):
+              print("restarting", space)
+              api.restart_space(space)
+
+          url = f"https://{space.replace('/', '-').replace('_', '-').lower()}.hf.space/health"
+          deadline = time.time() + 20 * 60
+          while time.time() < deadline:
+              try:
+                  with urllib.request.urlopen(url, timeout=30) as r:
+                      print(r.status, r.read()[:200].decode())
+                      if r.status == 200:
+                          sys.exit(0)
+              except Exception as exc:  # still starting
+                  print("not ready:", exc)
+              time.sleep(30)
+          print("::error::Space did not answer within 20 minutes; stage:", api.get_space_runtime(space).stage)
+          sys.exit(1)
+          PY

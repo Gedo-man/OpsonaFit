@@ -1,0 +1,84 @@
+{
+  "main": {
+    "k": 4,
+    "n": 49,
+    "recall_at_k": 0.939,
+    "recall_at_k_ci95": [
+      0.857,
+      1.0
+    ],
+    "recall_at_1": 0.694,
+    "mrr_at_k": 0.806,
+    "misses": [
+      "g04",
+      "g24",
+      "g44"
+    ],
+    "model": "all-MiniLM-L6-v2"
+  },
+  "ablation": {
+    "dense": {
+      "k": 4,
+      "n": 49,
+      "recall_at_k": 0.796,
+      "recall_at_k_ci95": [
+        0.673,
+        0.898
+      ],
+      "recall_at_1": 0.531,
+      "mrr_at_k": 0.643,
+      "misses": [
+        "g04",
+        "g05",
+        "g08",
+        "g22",
+        "g24",
+        "g26",
+        "g27",
+        "g37",
+        "g42",
+        "g44"
+      ]
+    },
+    "hybrid": {
+      "k": 4,
+      "n": 49,
+      "recall_at_k": 0.918,
+      "recall_at_k_ci95": [
+        0.837,
+        0.98
+      ],
+      "recall_at_1": 0.612,
+      "mrr_at_k": 0.738,
+      "misses": [
+        "g04",
+        "g15",
+        "g24",
+        "g44"
+      ]
+    },
+    "hybrid+rerank": {
+      "k": 4,
+      "n": 49,
+      "recall_at_k": 0.939,
+      "recall_at_k_ci95": [
+        0.857,
+        1.0
+      ],
+      "recall_at_1": 0.694,
+      "mrr_at_k": 0.806,
+      "misses": [
+        "g04",
+        "g24",
+        "g44"
+      ]
+    }
+  },
+  "config": {
+    "embedding_model": "all-MiniLM-L6-v2",
+    "reranker_model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+    "chunk_max_chars": 900,
+    "chunk_overlap_sentences": 1,
+    "passages": 678
+  }
+}

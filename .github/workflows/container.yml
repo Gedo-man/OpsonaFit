@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
-      IMAGE: nutrition-raqa:ci
+      IMAGE: opsonafit:ci
     steps:
       - uses: actions/checkout@v4
 
@@ -36,35 +36,35 @@ jobs:
 
       - name: Run the container directly
         run: |
-          docker run -d --name raqa -p 7860:7860 "$IMAGE"
+          docker run -d --name opsonafit -p 7860:7860 "$IMAGE"
           for i in $(seq 1 60); do curl -fs localhost:7860/health && break; sleep 5; done
-          python3 deploy/smoke_test.py http://127.0.0.1:7860 || (docker logs raqa; exit 1)
-          docker rm -f raqa
+          python3 deploy/smoke_test.py http://127.0.0.1:7860 || (docker logs opsonafit; exit 1)
+          docker rm -f opsonafit
 
       - uses: azure/setup-helm@v4
 
       - name: Lint chart
         run: |
-          helm lint deploy/helm/nutrition-raqa
-          helm template t deploy/helm/nutrition-raqa --set ingress.enabled=true > /dev/null
+          helm lint deploy/helm/opsonafit
+          helm template t deploy/helm/opsonafit --set ingress.enabled=true > /dev/null
 
       - uses: helm/kind-action@v1
         with:
-          cluster_name: raqa
+          cluster_name: opsonafit
 
       - name: Deploy with Helm on kind
         run: |
-          kind load docker-image "$IMAGE" --name raqa
-          helm install raqa deploy/helm/nutrition-raqa \
-            --set image.repository=nutrition-raqa --set image.tag=ci --set image.pullPolicy=Never \
+          kind load docker-image "$IMAGE" --name opsonafit
+          helm install opsonafit deploy/helm/opsonafit \
+            --set image.repository=opsonafit --set image.tag=ci --set image.pullPolicy=Never \
             --set resources.requests.cpu=500m --wait --timeout 10m
           kubectl get pods -o wide
 
       - name: Smoke test through the Service
         run: |
-          kubectl port-forward svc/raqa-nutrition-raqa 8080:80 &
+          kubectl port-forward svc/opsonafit 8080:80 &
           sleep 5
-          python3 deploy/smoke_test.py http://127.0.0.1:8080 || (kubectl logs deploy/raqa-nutrition-raqa; exit 1)
+          python3 deploy/smoke_test.py http://127.0.0.1:8080 || (kubectl logs deploy/opsonafit; exit 1)
 
       - name: Publish to GHCR
         if: github.ref == 'refs/heads/main' && github.event_name == 'push'

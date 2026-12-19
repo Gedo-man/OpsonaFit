@@ -53,8 +53,8 @@ def _corpus(tmp_path: Path) -> Path:
 def test_hybrid_fusion_ranks_protein_first_without_reranker(tmp_path: Path):
     mock_st = MagicMock()
     mock_st.encode.side_effect = _fake_embeddings
-    with patch("raqa.retrieval.dense.SentenceTransformer", return_value=mock_st):
-        from raqa.retrieval.hybrid import HybridRetriever
+    with patch("opsonafit.retrieval.dense.SentenceTransformer", return_value=mock_st):
+        from opsonafit.retrieval.hybrid import HybridRetriever
 
         retriever = HybridRetriever(model_name="mock", reranker_model=None)
         retriever.load_documents(str(_corpus(tmp_path)))
@@ -73,10 +73,10 @@ def test_reranker_can_override_fusion_order(tmp_path: Path):
     mock_encoder = MagicMock()
     mock_encoder.predict.return_value = [0.1, 0.9, 0.2]
     with (
-        patch("raqa.retrieval.dense.SentenceTransformer", return_value=mock_st),
-        patch("raqa.retrieval.hybrid.build_cross_encoder", return_value=mock_encoder),
+        patch("opsonafit.retrieval.dense.SentenceTransformer", return_value=mock_st),
+        patch("opsonafit.retrieval.hybrid.build_cross_encoder", return_value=mock_encoder),
     ):
-        from raqa.retrieval.hybrid import HybridRetriever
+        from opsonafit.retrieval.hybrid import HybridRetriever
 
         retriever = HybridRetriever(model_name="mock", reranker_model="mock-reranker")
         retriever.load_documents(str(_corpus(tmp_path)))
@@ -96,8 +96,8 @@ def test_append_chunks_skips_duplicate_content(tmp_path: Path):
     )
     mock_st = MagicMock()
     mock_st.encode.side_effect = _fake_embeddings
-    with patch("raqa.retrieval.dense.SentenceTransformer", return_value=mock_st):
-        from raqa.retrieval.hybrid import HybridRetriever
+    with patch("opsonafit.retrieval.dense.SentenceTransformer", return_value=mock_st):
+        from opsonafit.retrieval.hybrid import HybridRetriever
 
         retriever = HybridRetriever(model_name="mock")
         retriever.load_documents(str(corpus))
@@ -123,8 +123,8 @@ def test_retrieve_records_opentelemetry_spans(tmp_path: Path):
 
     mock_st = MagicMock()
     mock_st.encode.side_effect = _fake_embeddings
-    with patch("raqa.retrieval.dense.SentenceTransformer", return_value=mock_st):
-        from raqa.retrieval.hybrid import HybridRetriever
+    with patch("opsonafit.retrieval.dense.SentenceTransformer", return_value=mock_st):
+        from opsonafit.retrieval.hybrid import HybridRetriever
 
         retriever = HybridRetriever(model_name="mock", reranker_model=None)
         retriever.load_documents(str(_corpus(tmp_path)))

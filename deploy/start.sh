@@ -25,7 +25,7 @@ if [ "$START_LLAMA" = "1" ] && [ -f "${LLAMA_MODEL_PATH:-}" ]; then
   echo "llama-server starting (pid $pids)"
 fi
 
-python -m uvicorn raqa.main:app --host 0.0.0.0 --port "$PORT" --proxy-headers --forwarded-allow-ips='*' &
+python -m uvicorn opsonafit.main:app --host 0.0.0.0 --port "$PORT" --proxy-headers --forwarded-allow-ips='*' &
 pids="$pids $!"
 
 # Exit as soon as any child exits.

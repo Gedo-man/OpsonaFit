@@ -1,6 +1,6 @@
 import pytest
 
-from raqa.safety import Intent, classify
+from opsonafit.safety import Intent, classify
 
 
 @pytest.mark.parametrize(

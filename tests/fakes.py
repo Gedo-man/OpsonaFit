@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from raqa.llm.base import ModelInfo
-from raqa.llm.openai_compat import ProviderError
+from opsonafit.llm.base import ModelInfo
+from opsonafit.llm.openai_compat import ProviderError
 
 PROTEIN_HIT = {
     "id": "c1",

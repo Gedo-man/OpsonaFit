@@ -1,0 +1,43 @@
+name: Deploy the demo
+
+# After CI passes on main, copy the app to the Hugging Face Space, which
+# rebuilds the Dockerfile. Docs, the report and tests are left out.
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  deploy:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    env:
+      SPACE_ID: ${{ vars.SPACE_ID }}
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - name: Upload to the Space
+        run: |
+          if [ -z "$SPACE_ID" ] || [ -z "$HF_TOKEN" ]; then
+            echo "::error::Set repository variable SPACE_ID (owner/space) and secret HF_TOKEN."
+            exit 1
+          fi
+          pip install --quiet huggingface_hub
+          python - <<'PY'
+          import os
+          from huggingface_hub import HfApi
+
+          HfApi(token=os.environ["HF_TOKEN"]).upload_folder(
+              folder_path=".",
+              repo_id=os.environ["SPACE_ID"],
+              repo_type="space",
+              ignore_patterns=[".git/*", ".github/*", "docs/*", "paper/*", "tests/*", "experiments/*"],
+              delete_patterns=["*"],
+              commit_message=f"Deploy {os.environ['GITHUB_SHA'][:7]}",
+          )
+          PY
