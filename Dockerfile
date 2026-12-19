@@ -57,7 +57,7 @@ d('${GGUF_REPO}', '${GGUF_FILE}', revision='${GGUF_REVISION}', local_dir='/model
 
 COPY --chown=app:app . .
 COPY --from=web --chown=app:app /web/dist ./frontend/dist
-RUN chown -R app:app /app
+RUN chown -R app:app /app /home/app
 
 USER app
 # Download the embedding and reranker models and build the search index now,
