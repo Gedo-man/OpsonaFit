@@ -9,10 +9,12 @@ import { SourcesPanel } from './components/SourcesPanel'
 
 type Theme = 'light' | 'dark'
 
+// Always starts in light, whatever the system setting. Only a click on the
+// button is remembered. (The old 'theme' key also stored the system setting.)
+const THEME_KEY = 'theme-choice'
+
 function initialTheme(): Theme {
-  const saved = localStorage.getItem('theme')
-  if (saved === 'light' || saved === 'dark') return saved
-  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+  return localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light'
 }
 
 export default function App() {
@@ -38,8 +40,14 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
-    localStorage.setItem('theme', theme)
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', theme === 'dark' ? '#121211' : '#ffffff')
   }, [theme])
+
+  const toggleTheme = () => {
+    const next = theme === 'dark' ? 'light' : 'dark'
+    localStorage.setItem(THEME_KEY, next)
+    setTheme(next)
+  }
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
@@ -108,7 +116,7 @@ export default function App() {
           setPanel(null)
         }}
         theme={theme}
-        onTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+        onTheme={toggleTheme}
       />
       <main className="main">
         <div className="thread">
