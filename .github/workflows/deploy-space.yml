@@ -1,4 +1,4 @@
-name: Deploy the demo
+name: Deploy the app
 
 # After CI passes on main, copy the app to the Hugging Face Space, which
 # rebuilds the Dockerfile. Docs, the report and tests are left out.
@@ -27,6 +27,11 @@ jobs:
             echo "::error::Set the repository secret HF_TOKEN."
             exit 1
           fi
+          # Hugging Face reads the Space settings from the top of its README.
+          # docs/ and paper/ are not uploaded, so their links point to GitHub.
+          sed -e 's#](docs/#](https://raw.githubusercontent.com/Gedo-man/OpsonaFit/main/docs/#g' \
+              -e 's#](paper/#](https://github.com/Gedo-man/OpsonaFit/blob/main/paper/#g' README.md \
+            | cat deploy/space-header.md - > "$RUNNER_TEMP/README.md" && mv "$RUNNER_TEMP/README.md" README.md
           pip install --quiet huggingface_hub
           python - <<'PY'
           import os, sys

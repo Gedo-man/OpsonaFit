@@ -24,7 +24,8 @@
     <a class="brand" href="index.html">OpsonaFit</a>
     <a href="index.html">Overview</a>
     <a href="how-it-works.html" aria-current="page">How it works</a>
-    <a href="https://github.com/Gedo-man/OpsonaFit">Code</a>
+    <a href="https://gedo-man-opsonafit.hf.space">Open the app</a>
+    <a href="https://github.com/Gedo-man/OpsonaFit">GitHub</a>
     <button class="theme" type="button">Dark</button>
   </nav></header>
   <div class="page">
@@ -48,13 +49,13 @@
         <h2 id="textbook">The textbook</h2>
         <p>The 34 chapters are stored as plain text in one file. Figures are not included, and tables appear only where the web page showed them as text.</p>
         <p>The chapters are cut into 678 passages of whole sentences, up to 900 characters each. Neighbouring passages from the same chapter share one sentence when it fits, so a fact on the boundary is less likely to be cut in two. The same file and settings always give the same passages.</p>
-        <p class="source">Code: <a href="https://github.com/Gedo-man/OpsonaFit/blob/026393fec6d8090e683875a5f8924e52a920015e/src/opsonafit/corpus.py#L46-L66">corpus.py, lines 46 to 66</a>, <a href="https://github.com/Gedo-man/OpsonaFit/blob/026393fec6d8090e683875a5f8924e52a920015e/data/DATASHEET.md">datasheet</a></p>
+        <p class="source">Code: <a href="https://github.com/Gedo-man/OpsonaFit/blob/8de5b81f800b9f42a8986f2bc173844bb12a4ad9/src/opsonafit/corpus.py#L46-L66">corpus.py, lines 46 to 66</a>, <a href="https://github.com/Gedo-man/OpsonaFit/blob/8de5b81f800b9f42a8986f2bc173844bb12a4ad9/data/DATASHEET.md">datasheet</a></p>
       </section>
       <section>
         <h2 id="check">1. Check the message</h2>
         <p>Fixed word patterns look for emergencies, such as self-harm, an overdose or a heart attack. These get a fixed message that says to call for help. Greetings get a short reply. In both cases nothing is searched.</p>
         <p>The patterns are predictable and easy to test, but they miss anything phrased differently.</p>
-        <p class="source">Code: <a href="https://github.com/Gedo-man/OpsonaFit/blob/026393fec6d8090e683875a5f8924e52a920015e/src/opsonafit/safety.py#L119-L131">safety.py, lines 119 to 131</a></p>
+        <p class="source">Code: <a href="https://github.com/Gedo-man/OpsonaFit/blob/8de5b81f800b9f42a8986f2bc173844bb12a4ad9/src/opsonafit/safety.py#L119-L131">safety.py, lines 119 to 131</a></p>
       </section>
       <section>
         <h2 id="search">2. Search the passages</h2>
@@ -72,24 +73,24 @@
         <p>A passage that is missing from one list gets nothing for that part.</p>
         <h3>Put the best in order</h3>
         <p>A cross-encoder reads the question and a passage together. This is more precise than comparing two separate lists of numbers, but slower, so it only sees the top five. The best four go on to the next step.</p>
-        <p class="source">Code: <a href="https://github.com/Gedo-man/OpsonaFit/blob/026393fec6d8090e683875a5f8924e52a920015e/src/opsonafit/retrieval/hybrid.py#L90-L110">BM25, lines 90 to 110</a>, <a href="https://github.com/Gedo-man/OpsonaFit/blob/026393fec6d8090e683875a5f8924e52a920015e/src/opsonafit/retrieval/hybrid.py#L195-L273">fusion and re-ranking, lines 195 to 273</a></p>
+        <p class="source">Code: <a href="https://github.com/Gedo-man/OpsonaFit/blob/8de5b81f800b9f42a8986f2bc173844bb12a4ad9/src/opsonafit/retrieval/hybrid.py#L90-L110">BM25, lines 90 to 110</a>, <a href="https://github.com/Gedo-man/OpsonaFit/blob/8de5b81f800b9f42a8986f2bc173844bb12a4ad9/src/opsonafit/retrieval/hybrid.py#L195-L273">fusion and re-ranking, lines 195 to 273</a></p>
       </section>
       <section>
         <h2 id="decide">3. Decide whether to answer</h2>
         <p>If none of the four passages has a cosine similarity of at least 0.4, the app says that it could not find the answer, and the language model is not called. Passages found only by keywords count as zero here, so one shared word cannot let an off-topic question through.</p>
-        <p class="source">Code: <a href="https://github.com/Gedo-man/OpsonaFit/blob/026393fec6d8090e683875a5f8924e52a920015e/src/opsonafit/pipeline.py#L67-L72">pipeline.py, lines 67 to 72</a></p>
+        <p class="source">Code: <a href="https://github.com/Gedo-man/OpsonaFit/blob/8de5b81f800b9f42a8986f2bc173844bb12a4ad9/src/opsonafit/pipeline.py#L67-L72">pipeline.py, lines 67 to 72</a></p>
       </section>
       <section>
         <h2 id="write">4. Write the answer</h2>
         <p>The four passages are numbered and sent to the language model with the question. The instructions are to use only those passages, cite them as [1] or [2], and say so when they do not contain the answer. These are instructions, not a guarantee: no later step checks each sentence against its passage.</p>
         <p>The default model is Qwen3 1.7B, compressed to about 4 bits per weight (1.1 GB) and run by llama.cpp. Its separate thinking step is switched off to save time. The temperature is 0.2, which keeps the wording close to the most likely answer.</p>
-        <p class="source">Code: <a href="https://github.com/Gedo-man/OpsonaFit/blob/026393fec6d8090e683875a5f8924e52a920015e/src/opsonafit/prompts.py#L30-L55">prompts.py, lines 30 to 55</a>, <a href="https://github.com/Gedo-man/OpsonaFit/blob/026393fec6d8090e683875a5f8924e52a920015e/deploy/start.sh">start.sh</a></p>
+        <p class="source">Code: <a href="https://github.com/Gedo-man/OpsonaFit/blob/8de5b81f800b9f42a8986f2bc173844bb12a4ad9/src/opsonafit/prompts.py#L30-L55">prompts.py, lines 30 to 55</a>, <a href="https://github.com/Gedo-man/OpsonaFit/blob/8de5b81f800b9f42a8986f2bc173844bb12a4ad9/deploy/start.sh">start.sh</a></p>
       </section>
       <section>
         <h2 id="screen">5. Show it</h2>
         <p>The sources are sent to the browser first, then the answer piece by piece as it is written. While the model is still reading, the server sends a short comment every 10 seconds so the connection stays open.</p>
         <p>The browser turns each citation into a button that opens its passage, with the chapter link and licence. Text from the model is never inserted as HTML, so an answer cannot run code in the page.</p>
-        <p class="source">Code: <a href="https://github.com/Gedo-man/OpsonaFit/blob/026393fec6d8090e683875a5f8924e52a920015e/src/opsonafit/api/sse.py#L23-L55">sse.py, lines 23 to 55</a>, <a href="https://github.com/Gedo-man/OpsonaFit/blob/026393fec6d8090e683875a5f8924e52a920015e/frontend/src/lib/renderAnswer.tsx">renderAnswer.tsx</a></p>
+        <p class="source">Code: <a href="https://github.com/Gedo-man/OpsonaFit/blob/8de5b81f800b9f42a8986f2bc173844bb12a4ad9/src/opsonafit/api/sse.py#L23-L55">sse.py, lines 23 to 55</a>, <a href="https://github.com/Gedo-man/OpsonaFit/blob/8de5b81f800b9f42a8986f2bc173844bb12a4ad9/frontend/src/lib/renderAnswer.tsx">renderAnswer.tsx</a></p>
       </section>
       <section>
         <h2 id="parts">The parts</h2>
@@ -104,7 +105,7 @@
         </table></div>
         <p>All three are in one <a href="https://github.com/Gedo-man/OpsonaFit/blob/main/Dockerfile">Docker image</a>. A Helm chart installs the same image on Kubernetes.</p>
         <p>Each push to the main branch runs the tests, builds the image, starts it on a temporary Kubernetes cluster and asks it one nutrition question and one off-topic question.</p>
-        <p class="source">Code: <a href="https://github.com/Gedo-man/OpsonaFit/blob/026393fec6d8090e683875a5f8924e52a920015e/.github/workflows/container.yml">container.yml</a>, <a href="https://github.com/Gedo-man/OpsonaFit/blob/026393fec6d8090e683875a5f8924e52a920015e/deploy/smoke_test.py">smoke_test.py</a>, <a href="https://github.com/Gedo-man/OpsonaFit/blob/026393fec6d8090e683875a5f8924e52a920015e/deploy/helm/opsonafit/values.yaml">Helm values</a></p>
+        <p class="source">Code: <a href="https://github.com/Gedo-man/OpsonaFit/blob/8de5b81f800b9f42a8986f2bc173844bb12a4ad9/.github/workflows/container.yml">container.yml</a>, <a href="https://github.com/Gedo-man/OpsonaFit/blob/8de5b81f800b9f42a8986f2bc173844bb12a4ad9/deploy/smoke_test.py">smoke_test.py</a>, <a href="https://github.com/Gedo-man/OpsonaFit/blob/8de5b81f800b9f42a8986f2bc173844bb12a4ad9/deploy/helm/opsonafit/values.yaml">Helm values</a></p>
       </section>
       <section>
         <h2 id="api">Use it from code</h2>
@@ -128,6 +129,6 @@
       </section>
     </main>
   </div>
-  <footer><p>Code: <a href="https://github.com/Gedo-man/OpsonaFit/blob/main/LICENSE">MIT</a>. Textbook: <a href="https://openwa.pressbooks.pub/nutritionscience2e0630/">Nutrition: Science and Everyday Application</a>, <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. General education only, not medical advice.</p></footer>
+  <footer><p><a href="https://gedo-man-opsonafit.hf.space">App on Hugging Face</a>. <a href="https://github.com/Gedo-man/OpsonaFit">GitHub</a>. Code: <a href="https://github.com/Gedo-man/OpsonaFit/blob/main/LICENSE">MIT</a>. Textbook: <a href="https://openwa.pressbooks.pub/nutritionscience2e0630/">Nutrition: Science and Everyday Application</a>, <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. General education only, not medical advice.</p></footer>
 </body>
 </html>

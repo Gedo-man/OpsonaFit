@@ -6,7 +6,8 @@
   "result": "Search put a passage with the answer in the top 4 for 46 of 49 test questions (93.9%). All 10 off-topic questions were refused.",
   "links": {
     "code": "https://github.com/Gedo-man/OpsonaFit",
-    "site": "https://gedo-man.github.io/OpsonaFit/"
+    "site": "https://gedo-man.github.io/OpsonaFit/",
+    "app": "https://gedo-man-opsonafit.hf.space"
   },
   "skills": [
     "Python",
@@ -26,7 +27,7 @@
     },
     {
       "title": "Measured",
-      "body": "49 questions tested search and answers, and 10 off-topic questions tested refusals. The median answer time was 2.8 seconds on a laptop; the free public demo is slower."
+      "body": "49 questions tested search and answers, and 10 off-topic questions tested refusals. The median answer time was 2.8 seconds on a laptop; the public app on Hugging Face is slower."
     },
     {
       "title": "Not solved yet",

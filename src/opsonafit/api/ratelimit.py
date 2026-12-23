@@ -1,6 +1,6 @@
 """A small in-memory sliding-window rate limit per client address.
 
-Good enough for a single-replica demo. Several replicas would each keep their
+Meant for one replica. Several replicas would each keep their
 own count; a shared store such as Redis would be needed for a strict limit.
 """
 

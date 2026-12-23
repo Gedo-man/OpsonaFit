@@ -1,9 +1,8 @@
-name: Keep the demo awake
+name: Keep the app awake
 
 # Free Hugging Face Spaces go to sleep after 48 hours without visitors.
-# This is a small educational demo, so to keep it reachable for reviewers we
-# visit it twice a day and, if it fell asleep anyway, ask Hugging Face to
-# restart it. It sends one request per run and nothing else.
+# This checks the app twice a day and asks Hugging Face to restart it if it
+# has fallen asleep.
 
 on:
   schedule:

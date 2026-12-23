@@ -1,6 +1,6 @@
 name: Container
 
-# Build the all-in-one image, deploy it with the Helm chart on a throwaway
+# Build the all-in-one image, deploy it with the Helm chart on a temporary
 # Kubernetes cluster (kind), and ask it real questions. On main, publish the
 # image to GitHub Container Registry.
 

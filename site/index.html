@@ -24,7 +24,8 @@
     <a class="brand" href="index.html">OpsonaFit</a>
     <a href="index.html" aria-current="page">Overview</a>
     <a href="how-it-works.html">How it works</a>
-    <a href="https://github.com/Gedo-man/OpsonaFit">Code</a>
+    <a href="https://gedo-man-opsonafit.hf.space">Open the app</a>
+    <a href="https://github.com/Gedo-man/OpsonaFit">GitHub</a>
     <button class="theme" type="button">Dark</button>
   </nav></header>
   <div class="page">
@@ -42,7 +43,7 @@
         <h1>OpsonaFit</h1>
         <p class="lead">Nutrition answers from an open textbook, with the passages they came from.</p>
         <p class="byline">Akhil Mavallapalli, 2026</p>
-        <p class="links"><a class="button main" href="https://gedo-man-opsonafit.hf.space">Try the app</a><a class="button" href="https://github.com/Gedo-man/OpsonaFit">Code</a><a class="button" href="how-it-works.html">How it works</a><a class="button" href="https://github.com/Gedo-man/OpsonaFit/blob/main/paper/report.md">Report</a></p>
+        <p class="links"><a class="button main" href="https://gedo-man-opsonafit.hf.space">Open the app</a><a class="button" href="https://github.com/Gedo-man/OpsonaFit">GitHub</a><a class="button" href="how-it-works.html">How it works</a><a class="button" href="https://github.com/Gedo-man/OpsonaFit/blob/main/paper/report.md">Report</a></p>
       </div>
       <section>
         <div class="tldr">
@@ -52,7 +53,7 @@
       <section>
         <h2 id="question">Question</h2>
         <p>A general chatbot can answer a nutrition question without showing where the answer came from. Can a small model on an ordinary CPU answer from one known source, show the passages it used, and refuse when that source does not cover the question?</p>
-        <figure><img style="border:1px solid var(--line)" src="images/answer.png" width="2880" height="1800" alt="The app answers a question about protein for endurance athletes. The cited passage is open beside the answer."><figcaption><b>Figure 1.</b> A question, its answer and the passages behind it. Pressing a number opens that passage.</figcaption></figure>
+        <figure><img style="border:1px solid var(--line)" src="images/answer.png" width="2880" height="1800" alt="The app answers a question about protein for endurance athletes. The cited passage is open beside the answer."><figcaption><b>Figure 1.</b> A question, its answer and the passages behind it. Pressing a number opens that passage. <a href="https://gedo-man-opsonafit.hf.space">Open the app on Hugging Face</a>.</figcaption></figure>
       </section>
       <section>
         <h2 id="method">Method</h2>
@@ -89,7 +90,7 @@
         </table></div>
         <p>Counting key words is a rough check. It can miss a correct answer in other words, and it does not notice an extra claim that is wrong. A citation shows which passage the model pointed to, not that the passage supports the sentence.</p>
         <p>One clear failure: asked which foods the book's table pairs with legumes, the model named dishes such as cornbread and kidney bean chili. The reference answer is grains, nuts and seeds.</p>
-        <p class="source">Data: <a href="https://github.com/Gedo-man/OpsonaFit/blob/026393fec6d8090e683875a5f8924e52a920015e/results/retrieval.json">results/retrieval.json</a>, <a href="https://github.com/Gedo-man/OpsonaFit/blob/026393fec6d8090e683875a5f8924e52a920015e/results/answer_quality.json">results/answer_quality.json</a></p>
+        <p class="source">Data: <a href="https://github.com/Gedo-man/OpsonaFit/blob/8de5b81f800b9f42a8986f2bc173844bb12a4ad9/results/retrieval.json">results/retrieval.json</a>, <a href="https://github.com/Gedo-man/OpsonaFit/blob/8de5b81f800b9f42a8986f2bc173844bb12a4ad9/results/answer_quality.json">results/answer_quality.json</a></p>
       </section>
       <section>
         <h2 id="limits">Limits</h2>
@@ -98,7 +99,7 @@
           <li>The model can add claims that are not in its passages, even when it cites one.</li>
           <li>The safety check looks for fixed words. It misses some urgent messages, including some about allergic reactions and eating disorders.</li>
           <li>Each question is answered alone. The app does not remember earlier ones.</li>
-          <li>The public demo is slower than the laptop in Table 1. Eight answers timed on 23 December 2026 took 16 to 37 seconds.</li>
+          <li>The <a href="https://gedo-man-opsonafit.hf.space">public app</a> is slower than the laptop in Table 1. Eight answers timed on 23 December 2026 took 16 to 37 seconds.</li>
           <li>The book is a general introduction. The app cannot judge a person's own health, medicines or diet.</li>
         </ul>
       </section>
@@ -128,7 +129,7 @@ python experiments/answer_quality.py</code></pre>
       </section>
     </main>
   </div>
-  <footer><p>Code: <a href="https://github.com/Gedo-man/OpsonaFit/blob/main/LICENSE">MIT</a>. Textbook: <a href="https://openwa.pressbooks.pub/nutritionscience2e0630/">Nutrition: Science and Everyday Application</a>, <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. General education only, not medical advice.</p></footer>
+  <footer><p><a href="https://gedo-man-opsonafit.hf.space">App on Hugging Face</a>. <a href="https://github.com/Gedo-man/OpsonaFit">GitHub</a>. Code: <a href="https://github.com/Gedo-man/OpsonaFit/blob/main/LICENSE">MIT</a>. Textbook: <a href="https://openwa.pressbooks.pub/nutritionscience2e0630/">Nutrition: Science and Everyday Application</a>, <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. General education only, not medical advice.</p></footer>
   <script type="module">
     import { csv, figure, percent, rowChart } from "./charts.js";
     figure("fig-recall", async (el) => {

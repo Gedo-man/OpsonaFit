@@ -4,7 +4,7 @@
 
 ## Abstract
 
-We build and evaluate a question-answering system that answers nutrition questions using only an open textbook. It cites the passage behind every claim and refuses questions the textbook does not cover. The whole system runs on a 2-core CPU with no paid API: hybrid retrieval (dense embeddings plus BM25, fused and re-ranked) feeds a 4-bit, 1.7-billion-parameter language model. On 49 hand-written questions, hybrid retrieval with re-ranking puts a passage containing the answer in the top 4 for 93.9% of questions (95% CI 85.7–100%), against 79.6% for dense search alone. The full system answered and cited a source for 49 of 49 questions and refused 10 of 10 off-topic ones, with a median answer time of 2.8 s on a laptop CPU. Every number in this report is produced by one script in `experiments/` and stored in `results/`.
+We build and evaluate a question-answering system that answers nutrition questions using only an open textbook. It cites the passages it used and refuses questions the textbook does not cover. The whole system runs on a 2-core CPU with no paid API: hybrid retrieval (dense embeddings plus BM25, fused and re-ranked) feeds a 4-bit, 1.7-billion-parameter language model. On 49 hand-written questions, hybrid retrieval with re-ranking puts a passage containing the answer in the top 4 for 93.9% of questions (95% CI 85.7–100%), against 79.6% for dense search alone. The full system answered and cited a source for 49 of 49 questions and refused 10 of 10 off-topic ones, with a median answer time of 2.8 s on a laptop CPU. Every number in this report is produced by one script in `experiments/` and stored in `results/`.
 
 ## 1. Problem
 
@@ -73,7 +73,7 @@ Adding BM25 recovers 7 of the 10 questions that dense search missed and loses 1.
 
 ## 6. Intended use
 
-This is an educational tool. It is not medical advice and not a medical device. Every answer shows its sources and license, and the interface states its limits.
+OpsonaFit is for general education. It is not medical advice and not a medical device. Every answer shows its sources and license, and the interface states its limits.
 
 ## References
 

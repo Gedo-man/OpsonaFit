@@ -1,5 +1,5 @@
 import type { ModelInfo } from '../api'
-import { WEBSITE } from '../links'
+import { GITHUB, WEBSITE } from '../links'
 import { Logo } from './Logo'
 
 interface Props {
@@ -37,7 +37,10 @@ export function Header({ models, model, onModel, onAbout, onNew, theme, onTheme 
           </label>
         )}
         <a className="ghost website" href={WEBSITE} target="_blank" rel="noreferrer">
-          Website
+          Project website
+        </a>
+        <a className="ghost website" href={GITHUB} target="_blank" rel="noreferrer">
+          GitHub
         </a>
         <button className="ghost" onClick={onAbout}>
           About
