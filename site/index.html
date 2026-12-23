@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpsonaFit</title>
+  <meta name="description" content="Nutrition answers from an open textbook, with the passages they came from.">
+  <meta name="author" content="Akhil Mavallapalli">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="OpsonaFit">
+  <meta property="og:description" content="Nutrition answers from an open textbook, with the passages they came from.">
+  <meta property="og:url" content="https://gedo-man.github.io/OpsonaFit/">
+  <meta property="og:image" content="https://gedo-man.github.io/OpsonaFit/images/preview.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- always light, unless the visitor has pressed the Dark button -->
+  <script>document.documentElement.dataset.theme = (() => { try { return localStorage.getItem("theme"); } catch {} })() || "light";</script>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="site.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to the content</a>
+  <header class="top"><nav aria-label="Pages">
+    <a class="brand" href="index.html">OpsonaFit</a>
+    <a href="index.html" aria-current="page">Overview</a>
+    <a href="how-it-works.html">How it works</a>
+    <a href="https://github.com/Gedo-man/OpsonaFit">Code</a>
+    <button class="theme" type="button">Dark</button>
+  </nav></header>
+  <div class="page">
+    <aside class="toc" aria-label="On this page"><ol>
+      <li><a href="#tldr">TL;DR</a></li>
+      <li><a href="#question">Question</a></li>
+      <li><a href="#method">Method</a></li>
+      <li><a href="#results">Results</a></li>
+      <li><a href="#limits">Limits</a></li>
+      <li><a href="#reproduce">Run it</a></li>
+      <li><a href="#cite">Cite</a></li>
+    </ol></aside>
+    <main id="main">
+      <div class="title">
+        <h1>OpsonaFit</h1>
+        <p class="lead">Nutrition answers from an open textbook, with the passages they came from.</p>
+        <p class="byline">Akhil Mavallapalli, 2026</p>
+        <p class="links"><a class="button main" href="https://gedo-man-opsonafit.hf.space">Try the app</a><a class="button" href="https://github.com/Gedo-man/OpsonaFit">Code</a><a class="button" href="how-it-works.html">How it works</a><a class="button" href="https://github.com/Gedo-man/OpsonaFit/blob/main/paper/report.md">Report</a></p>
+      </div>
+      <section>
+        <div class="tldr">
+          <h2 id="tldr">TL;DR</h2>
+        </div>
+      </section>
+      <section>
+        <h2 id="question">Question</h2>
+        <p>A general chatbot can answer a nutrition question without showing where the answer came from. Can a small model on an ordinary CPU answer from one known source, show the passages it used, and refuse when that source does not cover the question?</p>
+        <figure><img style="border:1px solid var(--line)" src="images/answer.png" width="2880" height="1800" alt="The app answers a question about protein for endurance athletes. The cited passage is open beside the answer."><figcaption><b>Figure 1.</b> A question, its answer and the passages behind it. Pressing a number opens that passage.</figcaption></figure>
+      </section>
+      <section>
+        <h2 id="method">Method</h2>
+        <ol class="flow">
+          <li><b>Check</b>Look for emergencies and greetings</li>
+          <li><b>Search</b>Find four passages in the textbook</li>
+          <li><b>Decide</b>Refuse if nothing is close enough</li>
+          <li><b>Write</b>Answer from the passages, with citations</li>
+        </ol>
+        <p style="margin-top:1.4rem">The source is 34 chapters of an open textbook, about 73,000 words, cut into 678 passages. Search compares the question with every passage by meaning and by keywords, joins the two lists, and lets a second model put the best ones in order.</p>
+        <p>Qwen3 1.7B, a small open language model, reads the four passages and writes the answer. It runs on the same machine as the app. Larger hosted models can be chosen in the app when the server has a key for them; they were not part of these tests.</p>
+        <p><a href="how-it-works.html">How it works</a> explains each step, with the equations and the code.</p>
+      </section>
+      <section>
+        <h2 id="results">Results</h2>
+        <h3>Does search find the answer?</h3>
+        <p>Each of the 49 test questions has a short reference answer copied from the book. Search succeeds when one of the four passages contains that text.</p>
+        <figure>
+          <div id="fig-recall" data-label="Share of 49 questions with the answer in the top four passages, for three kinds of search"></div>
+          <figcaption><b>Figure 2.</b> Questions with the answer in the top 4 passages (n = 49). Bars are 95% bootstrap intervals over the questions.</figcaption>
+        </figure>
+        <p>Adding keyword search recovered 7 of the 10 questions that search by meaning missed, and lost 1. Re-ranking then found 1 more, and raised the share with the right passage in first place from 61% to 69%. The intervals overlap, so 49 questions are too few to settle how much re-ranking helps.</p>
+        <h3>Are the answers right?</h3>
+        <div class="table"><table>
+          <caption><b>Table 1.</b> Complete answers from Qwen3 1.7B, one run.</caption>
+          <thead><tr><th>Measure</th><th class="num">Result</th></tr></thead>
+          <tbody>
+            <tr><td>Textbook questions answered</td><td class="num">49 of 49</td></tr>
+            <tr><td>Answers that cite at least one retrieved passage</td><td class="num">49 of 49</td></tr>
+            <tr><td>Answers with at least half the key words of the reference</td><td class="num">42 of 49</td></tr>
+            <tr><td>Off-topic questions refused</td><td class="num">10 of 10</td></tr>
+            <tr><td>Median time to a full answer, on a laptop</td><td class="num">2.8 s</td></tr>
+          </tbody>
+        </table></div>
+        <p>Counting key words is a rough check. It can miss a correct answer in other words, and it does not notice an extra claim that is wrong. A citation shows which passage the model pointed to, not that the passage supports the sentence.</p>
+        <p>One clear failure: asked which foods the book's table pairs with legumes, the model named dishes such as cornbread and kidney bean chili. The reference answer is grains, nuts and seeds.</p>
+        <p class="source">Data: <a href="https://github.com/Gedo-man/OpsonaFit/blob/026393fec6d8090e683875a5f8924e52a920015e/results/retrieval.json">results/retrieval.json</a>, <a href="https://github.com/Gedo-man/OpsonaFit/blob/026393fec6d8090e683875a5f8924e52a920015e/results/answer_quality.json">results/answer_quality.json</a></p>
+      </section>
+      <section>
+        <h2 id="limits">Limits</h2>
+        <ul>
+          <li>All 49 questions come from 5 of the 34 chapters, and one person wrote them.</li>
+          <li>The model can add claims that are not in its passages, even when it cites one.</li>
+          <li>The safety check looks for fixed words. It misses some urgent messages, including some about allergic reactions and eating disorders.</li>
+          <li>Each question is answered alone. The app does not remember earlier ones.</li>
+          <li>The public demo is slower than the laptop in Table 1. Eight answers timed on 23 December 2026 took 16 to 37 seconds.</li>
+          <li>The book is a general introduction. The app cannot judge a person's own health, medicines or diet.</li>
+        </ul>
+      </section>
+      <section>
+        <h2 id="reproduce">Run it</h2>
+        <p>With Docker, everything is in one image, including the model:</p>
+        <pre><code>git clone https://github.com/Gedo-man/OpsonaFit.git
+cd OpsonaFit
+docker build -t opsonafit .
+docker run -p 7860:7860 opsonafit</code></pre>
+        <p>Then open <code>http://localhost:7860</code>. To repeat the search results in Figure 2:</p>
+        <pre><code>pip install -e ".[dev]"
+python experiments/retrieval.py</code></pre>
+        <p>Table 1 also needs a model server, such as Ollama:</p>
+        <pre><code>ollama pull qwen3:1.7b
+export LOCAL_LLM_URL=http://127.0.0.1:11434/v1 LOCAL_LLM_MODEL=qwen3:1.7b
+python experiments/answer_quality.py</code></pre>
+      </section>
+      <section>
+        <h2 id="cite">Cite</h2>
+        <pre><code>@software{opsonafit,
+  title  = {OpsonaFit: grounded nutrition question answering with a 1.7B model on a CPU},
+  author = {Akhil Mavallapalli},
+  year   = {2026},
+  url    = {https://github.com/Gedo-man/OpsonaFit}
+}</code></pre>
+      </section>
+    </main>
+  </div>
+  <footer><p>Code: <a href="https://github.com/Gedo-man/OpsonaFit/blob/main/LICENSE">MIT</a>. Textbook: <a href="https://openwa.pressbooks.pub/nutritionscience2e0630/">Nutrition: Science and Everyday Application</a>, <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. General education only, not medical advice.</p></footer>
+  <script type="module">
+    import { csv, figure, percent, rowChart } from "./charts.js";
+    figure("fig-recall", async (el) => {
+      const rows = await csv("data/retrieval.csv");
+      rowChart(el, {
+        xLabel: "Questions with the answer in the top 4", format: percent(1), x: [0.6, 1.02],
+        rows: rows.map((r, i) => ({ name: r.search, color: `var(--s${i + 1})`, mean: r.recall_at_4, lo: r.lo, hi: r.hi })),
+      });
+    });
+  </script>
+</body>
+</html>

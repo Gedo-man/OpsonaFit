@@ -36,7 +36,7 @@ jobs:
               folder_path=".",
               repo_id=os.environ["SPACE_ID"],
               repo_type="space",
-              ignore_patterns=[".git/*", ".github/*", "docs/*", "paper/*", "tests/*", "experiments/*"],
+              ignore_patterns=[".git/*", ".github/*", "docs/*", "paper/*", "tests/*", "experiments/*", "site/*"],
               delete_patterns=["*"],
               commit_message=f"Deploy {os.environ['GITHUB_SHA'][:7]}",
           )

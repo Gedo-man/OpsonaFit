@@ -28,7 +28,7 @@ question → safety check → hybrid search → relevance gate → small LLM →
 
 **Generation.** Qwen3-1.7B [6], quantised to 4 bits (Q4_K_M) and served by llama.cpp with its reasoning mode off, receives the numbered passages. It is told to answer only from them and to cite each claim as `[n]`, following the retrieval-augmented generation pattern [7].
 
-**Safety.** A rule-based classifier sends crisis messages (self-harm, eating disorders) to a fixed help message, and sends greetings to a short reply. Neither path calls the model.
+**Safety.** A rule-based classifier sends messages that match fixed emergency patterns (self-harm, overdose, heart attack and similar) to a fixed help message, and sends greetings to a short reply. Neither path calls the model.
 
 ## 3. Evaluation set-up
 

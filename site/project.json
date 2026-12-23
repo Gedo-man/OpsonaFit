@@ -1,0 +1,40 @@
+{
+  "slug": "OpsonaFit",
+  "name": "OpsonaFit",
+  "title": "Nutrition answers from an open textbook, with sources",
+  "summary": "A web app that answers nutrition questions from one open textbook. It shows the passages it used, and refuses when the textbook has nothing close to the question. It can run on a CPU with no paid service.",
+  "result": "Search put a passage with the answer in the top 4 for 46 of 49 test questions (93.9%). All 10 off-topic questions were refused.",
+  "links": {
+    "code": "https://github.com/Gedo-man/OpsonaFit",
+    "site": "https://gedo-man.github.io/OpsonaFit/"
+  },
+  "skills": [
+    "Python",
+    "FastAPI",
+    "FAISS",
+    "React",
+    "TypeScript",
+    "llama.cpp",
+    "Docker",
+    "Kubernetes"
+  ],
+  "date": "2026",
+  "sections": [
+    {
+      "title": "How it works",
+      "body": "Search by meaning and by keywords picks four passages. Qwen3 1.7B, a small language model, then writes an answer from them and cites them by number."
+    },
+    {
+      "title": "Measured",
+      "body": "49 questions tested search and answers, and 10 off-topic questions tested refusals. The median answer time was 2.8 seconds on a laptop; the free public demo is slower."
+    },
+    {
+      "title": "Not solved yet",
+      "body": "The test questions cover 5 of the 34 chapters. The model can still add claims that its sources do not support, and the keyword safety check misses some urgent messages."
+    }
+  ],
+  "cover": {
+    "src": "images/preview.png",
+    "alt": "The OpsonaFit app answering a protein question, with the source passages beside the answer"
+  }
+}
