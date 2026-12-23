@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { CODE, WEBSITE } from '../links'
 
 interface Props {
   busy: boolean
@@ -61,7 +62,13 @@ export function Composer({ busy, onSend, onStop }: Props) {
           </button>
         )}
       </div>
-      <p className="fine">General education only. Not medical advice, diagnosis or treatment.</p>
+      <p className="fine">
+        General education only. Not medical advice, diagnosis or treatment.{' '}
+        <span className="fine-links">
+          <a href={WEBSITE} target="_blank" rel="noreferrer">Project website</a> ·{' '}
+          <a href={CODE} target="_blank" rel="noreferrer">Code</a>
+        </span>
+      </p>
     </form>
   )
 }

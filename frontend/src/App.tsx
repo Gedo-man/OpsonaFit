@@ -50,7 +50,7 @@ export default function App() {
   }
 
   useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
+    if (turns.length) endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' })
   }, [turns])
 
   const update = (id: string, patch: (t: Turn) => Partial<Turn>) =>

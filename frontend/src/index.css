@@ -85,6 +85,7 @@ a { color: var(--green); }
   background-size: 5px 5px; background-repeat: no-repeat;
 }
 .ghost { background: none; border: 1px solid transparent; border-radius: 10px; padding: 6px 10px; color: var(--ink-2); font-size: 14px; }
+a.ghost { text-decoration: none; }
 .ghost:hover { background: var(--surface-2); color: var(--ink); }
 .ghost.icon { width: 36px; height: 36px; padding: 0; font-size: 16px; }
 
@@ -168,6 +169,7 @@ a { color: var(--green); }
 .send:disabled { opacity: 0.35; cursor: default; }
 .send.stop { font-size: 12px; }
 .fine { text-align: center; font-size: 12px; color: var(--ink-3); margin: 8px 0 0; }
+.fine-links { white-space: nowrap; }
 
 /* ---------- about dialog ---------- */
 .about { border: 1px solid var(--line); border-radius: 18px; padding: 0; width: min(620px, 94vw); background: var(--surface); color: var(--ink); box-shadow: var(--shadow); }
@@ -198,7 +200,7 @@ a { color: var(--green); }
   }
 }
 @media (max-width: 640px) {
-  .brand-tag { display: none; }
+  .brand-tag, .website { display: none; }
   .brand-name { font-size: 16px; white-space: nowrap; }
   .brand { min-width: 0; gap: 8px; }
   .header { gap: 6px; }
