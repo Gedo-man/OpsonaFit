@@ -15,13 +15,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 25
     env:
-      SPACE_ID: ${{ vars.SPACE_ID }}
+      SPACE_ID: Gedo-man/opsonafit # owner/space on Hugging Face
       HF_TOKEN: ${{ secrets.HF_TOKEN }}
     steps:
       - name: Check settings
         run: |
-          if [ -z "$SPACE_ID" ] || [ -z "$HF_TOKEN" ]; then
-            echo "::error::Set repository variable SPACE_ID (owner/space) and secret HF_TOKEN."
+          if [ -z "$HF_TOKEN" ]; then
+            echo "::error::Set the repository secret HF_TOKEN."
             exit 1
           fi
 
@@ -32,7 +32,7 @@ jobs:
           import os, sys, time, urllib.request
           from huggingface_hub import HfApi
 
-          api = HfApi(token=os.environ["HF_TOKEN"])
+          api = HfApi(token=os.environ["HF_TOKEN"].strip())
           space = os.environ["SPACE_ID"]
           stage = api.get_space_runtime(space).stage
           print("stage:", stage)

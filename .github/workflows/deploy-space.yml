@@ -15,7 +15,7 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     env:
-      SPACE_ID: ${{ vars.SPACE_ID }}
+      SPACE_ID: Gedo-man/opsonafit # owner/space on Hugging Face
       HF_TOKEN: ${{ secrets.HF_TOKEN }}
     steps:
       - uses: actions/checkout@v4
@@ -23,21 +23,27 @@ jobs:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       - name: Upload to the Space
         run: |
-          if [ -z "$SPACE_ID" ] || [ -z "$HF_TOKEN" ]; then
-            echo "::error::Set repository variable SPACE_ID (owner/space) and secret HF_TOKEN."
+          if [ -z "$HF_TOKEN" ]; then
+            echo "::error::Set the repository secret HF_TOKEN."
             exit 1
           fi
           pip install --quiet huggingface_hub
           python - <<'PY'
-          import os
+          import os, sys
           from huggingface_hub import HfApi
 
-          HfApi(token=os.environ["HF_TOKEN"]).upload_folder(
-              folder_path=".",
-              repo_id=os.environ["SPACE_ID"],
-              repo_type="space",
-              ignore_patterns=[".git/*", ".github/*", "docs/*", "paper/*", "tests/*", "experiments/*", "site/*"],
-              delete_patterns=["*"],
-              commit_message=f"Deploy {os.environ['GITHUB_SHA'][:7]}",
-          )
+          try:
+              HfApi(token=os.environ["HF_TOKEN"].strip()).upload_folder(
+                  folder_path=".",
+                  repo_id=os.environ["SPACE_ID"],
+                  repo_type="space",
+                  ignore_patterns=[".git/*", ".github/*", "docs/*", "paper/*", "tests/*", "experiments/*", "site/*"],
+                  delete_patterns=["*"],
+                  commit_message=f"Deploy {os.environ['GITHUB_SHA'][:7]}",
+              )
+          except Exception as exc:
+              # Only the kind of error: its text could contain the token.
+              status = getattr(getattr(exc, "response", None), "status_code", "none")
+              print(f"::error::Upload failed: {type(exc).__name__}, HTTP status {status}. 401: HF_TOKEN is not valid. 403: it has no write access to {os.environ['SPACE_ID']}.")
+              sys.exit(1)
           PY
