@@ -2,36 +2,33 @@
   "slug": "OpsonaFit",
   "name": "OpsonaFit",
   "title": "Nutrition answers from an open textbook, with sources",
-  "summary": "A web app that answers nutrition questions from one open textbook. It shows the passages it used, and refuses when the textbook has nothing close to the question. It can run on a CPU with no paid service.",
-  "result": "Search put a passage with the answer in the top 4 for 46 of 49 test questions (93.9%). All 10 off-topic questions were refused.",
+  "summary": "A chatbot can answer a nutrition question without showing where the answer came from. OpsonaFit answers from one open textbook, shows the passages it used, and refuses when the book has nothing close. It can run on an ordinary CPU with no paid service.",
+  "result": "Search found the answer in its top 4 passages for 46 of 49 test questions.",
   "links": {
     "code": "https://github.com/Gedo-man/OpsonaFit",
     "site": "https://gedo-man.github.io/OpsonaFit/",
     "app": "https://gedo-man-opsonafit.hf.space"
   },
   "skills": [
+    "RAG",
     "Python",
     "FastAPI",
-    "FAISS",
     "React",
-    "TypeScript",
-    "llama.cpp",
-    "Docker",
-    "Kubernetes"
+    "Docker"
   ],
   "date": "2026",
   "sections": [
     {
       "title": "How it works",
-      "body": "Search by meaning and by keywords picks four passages. Qwen3 1.7B, a small language model, then writes an answer from them and cites them by number."
+      "body": "The textbook's 34 chapters are cut into 678 passages. Each question is compared with them by meaning and by keywords, and a second model puts the best matches in order. If nothing is close enough, the app refuses. Otherwise Qwen3 1.7B, a small language model, writes an answer from the top four passages and cites them by number."
     },
     {
       "title": "Measured",
-      "body": "49 questions tested search and answers, and 10 off-topic questions tested refusals. The median answer time was 2.8 seconds on a laptop; the public app on Hugging Face is slower."
+      "body": "Search by meaning alone found the answer for 39 of 49 questions. Adding keywords and re-ordering raised that to 46. The full app answered all 49, and 42 answers had at least half the key words of the reference answer. It refused all 10 off-topic questions. The median answer took 2.8 seconds on a laptop. Eight answers timed on the public app took 16 to 37 seconds."
     },
     {
       "title": "Not solved yet",
-      "body": "The test questions cover 5 of the 34 chapters. The model can still add claims that its sources do not support, and the keyword safety check misses some urgent messages."
+      "body": "One person wrote the test questions, and they cover 5 of the 34 chapters. The model can add claims its passages do not support, even when it cites one. The emergency check looks for fixed words, so it misses some urgent messages. This is general education, not medical advice."
     }
   ],
   "cover": {
