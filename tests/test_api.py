@@ -77,7 +77,7 @@ def test_ask_accepts_history_and_rejects_too_much():
 def _check_history(client, turn):
     ok = client.post("/api/ask", json={"question": "and for women?", "history": [turn]})
     assert ok.status_code == 200
-    too_many = client.post("/api/ask", json={"question": "and?", "history": [turn] * 13})
+    too_many = client.post("/api/ask", json={"question": "and?", "history": [turn] * 41})
     assert too_many.status_code == 422
     bad_role = client.post(
         "/api/ask", json={"question": "and?", "history": [{"role": "system", "content": "x"}]}

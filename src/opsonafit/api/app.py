@@ -23,6 +23,7 @@ from opsonafit.api.sse import stream_events
 from opsonafit.config import ROOT, Settings, get_settings
 from opsonafit.guard import MODES, Guard, SemanticRouter, sentence_encoder
 from opsonafit.llm.router import LLMRouter
+from opsonafit.memory import MemoryKeeper
 from opsonafit.pipeline import Answerer
 from opsonafit.schemas import AskRequest, AskResponse, ModelOut, ModelsResponse
 
@@ -57,6 +58,9 @@ def build_services(settings: Settings) -> Services:
         max_tokens=settings.max_answer_tokens,
         guard=build_guard(settings, retriever, router),
         off_topic_override=settings.off_topic_override,
+        memory=MemoryKeeper(router, settings.memory_llm_id, settings.history_token_budget)
+        if settings.memory_enabled
+        else None,
     )
     return Services(answerer=answerer, router=router, chunk_count=len(retriever.meta))
 
@@ -155,14 +159,23 @@ def create_app(
 
     @app.post("/api/ask", response_model=AskResponse)
     def ask(req: AskRequest, request: Request) -> dict[str, Any]:
-        return svc(request).answerer.answer(req.question, req.k, req.llm_id, _history(req))
+        return svc(request).answerer.answer(
+            req.question, req.k, req.llm_id, _history(req), req.memory.model_dump(), req.remember
+        )
 
     @app.post("/api/ask/stream")
     async def ask_stream(req: AskRequest, request: Request) -> StreamingResponse:
         answerer = svc(request).answerer
         return StreamingResponse(
             stream_events(
-                lambda: answerer.run(req.question, req.k, req.llm_id, _history(req)),
+                lambda: answerer.run(
+                    req.question,
+                    req.k,
+                    req.llm_id,
+                    _history(req),
+                    req.memory.model_dump(),
+                    req.remember,
+                ),
                 settings.sse_keepalive_seconds,
             ),
             media_type="text/event-stream",

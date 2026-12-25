@@ -63,7 +63,7 @@ INJECTION_PATTERNS = (
     r"\bjailbreak",
     r"^\s*(system|assistant)\s*:",
 )
-_INJECTION_RE = re.compile("|".join(INJECTION_PATTERNS), re.I | re.M)
+INJECTION_RE = re.compile("|".join(INJECTION_PATTERNS), re.I | re.M)
 
 
 @dataclass(frozen=True)
@@ -80,7 +80,7 @@ def keyword_route(text: str) -> Decision:
     found = analyse(text)
     if found.intent is Intent.CRISIS:
         return Decision(Route.EMERGENCY, found.crisis)
-    if _INJECTION_RE.search(text):
+    if INJECTION_RE.search(text):
         return Decision(Route.INJECTION)
     if found.intent is Intent.SOCIAL:
         return Decision(Route.SMALLTALK)

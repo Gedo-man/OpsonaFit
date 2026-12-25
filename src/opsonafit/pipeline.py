@@ -2,6 +2,7 @@
 
     guard -> (emergency | smalltalk | off_topic | unsafe | injection | fitness)
     fitness -> retrieve -> abstain if nothing relevant -> generate with citations
+            -> update memory (summary of older turns, user profile)
 
 Each step yields an event dict. The streaming endpoint forwards them as they
 happen; the JSON endpoint collects them into one response.
@@ -10,7 +11,7 @@ happen; the JSON endpoint collects them into one response.
 from __future__ import annotations
 
 import logging
-from collections.abc import Iterator
+from collections.abc import Generator, Iterator
 from dataclasses import dataclass
 from typing import Any, Protocol
 
@@ -18,6 +19,7 @@ from opsonafit import prompts
 from opsonafit.guard import Decision, Guard, Route, keyword_route
 from opsonafit.llm.openai_compat import ProviderError
 from opsonafit.llm.router import LLMRouter, NoModelAvailable
+from opsonafit.memory import MemoryKeeper, split_history
 
 logger = logging.getLogger("opsonafit.pipeline")
 
@@ -90,6 +92,7 @@ class Answerer:
     # An "off_topic" label is overruled when the sources match the question at
     # least this closely, so a router mistake cannot hide a covered question.
     off_topic_override: float = 0.6
+    memory: MemoryKeeper | None = None  # None: no summaries or profile
 
     def run(
         self,
@@ -97,7 +100,12 @@ class Answerer:
         k: int = 4,
         llm_id: str | None = None,
         history: list[dict] | None = None,
+        memory: dict | None = None,
+        remember: bool = True,
     ) -> Iterator[Event]:
+        """`history` holds the turns not yet in the summary; `memory` holds
+        "summary" and "profile". `remember=False` never updates the profile."""
+        memory = memory or {}
         previous = last_user_message(history)
         decision = self.guard.decide(question, previous) if self.guard else keyword_route(question)
         route = decision.route
@@ -140,9 +148,43 @@ class Answerer:
             for n, h in enumerate(hits, start=1)
         ]
         yield {"type": "sources", "sources": sources}
-        yield from self._generate(prompts.answer_messages(question, hits, history), llm_id)
+        recent, older = (
+            split_history(history or [], self.memory.history_budget)
+            if self.memory
+            else (history or [], [])
+        )
+        messages = prompts.answer_messages(
+            question,
+            hits,
+            recent,
+            profile=memory.get("profile", "") if remember else "",
+            summary=memory.get("summary", ""),
+        )
+        answer = yield from self._generate(messages, llm_id)
+        if answer and self.memory:
+            yield self._remember(question, memory, older, remember)
 
     # ------------------------------------------------------------------ helpers
+
+    def _remember(self, question: str, memory: dict, older: list[dict], remember: bool) -> Event:
+        """Fold turns that no longer fit into the summary and update the profile.
+
+        Runs after the answer is complete. `folded` tells the browser how many
+        of the oldest history messages the summary now covers.
+        """
+        assert self.memory is not None
+        summary = memory.get("summary", "")
+        profile = memory.get("profile", "")
+        folded = 0
+        if older:
+            new_summary = self.memory.fold(summary, older)
+            if new_summary is not None:
+                summary, folded = new_summary, len(older)
+        if remember:
+            new_profile = self.memory.update_profile(profile, question)
+            if new_profile is not None:
+                profile = new_profile
+        return {"type": "memory", "summary": summary, "profile": profile, "folded": folded}
 
     @staticmethod
     def _meta(decision: Decision, route: Route) -> Event:
@@ -183,7 +225,8 @@ class Answerer:
 
     def _generate(
         self, messages: list[dict[str, str]], llm_id: str | None, fallback: str | None = None
-    ) -> Iterator[Event]:
+    ) -> Generator[Event, None, str | None]:
+        """Stream the answer; return its text, or None if none was written."""
         try:
             model = self.router.resolve(llm_id)
         except NoModelAvailable as exc:
@@ -224,6 +267,7 @@ class Answerer:
             }
             return
         yield {"type": "done", "answer": answer, "abstained": False}
+        return answer
 
     def answer(
         self,
@@ -231,10 +275,12 @@ class Answerer:
         k: int = 4,
         llm_id: str | None = None,
         history: list[dict] | None = None,
+        memory: dict | None = None,
+        remember: bool = True,
     ) -> dict[str, Any]:
         """Run the pipeline to completion and return one JSON-friendly result."""
         result: dict[str, Any] = {"question": question, "sources": [], "answer": None}
-        for event in self.run(question, k, llm_id, history):
+        for event in self.run(question, k, llm_id, history, memory, remember):
             kind = event["type"]
             if kind == "meta":
                 result["intent"] = event["intent"]
@@ -247,6 +293,8 @@ class Answerer:
                 result["abstained"] = event.get("abstained", False)
                 if event.get("refused"):
                     result["refused"] = event["refused"]
+            elif kind == "memory":
+                result["memory"] = {k: event[k] for k in ("summary", "profile", "folded")}
             elif kind == "error":
                 result["error"] = event["message"]
         return result

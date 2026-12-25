@@ -50,6 +50,12 @@ class Settings(BaseSettings):
     router_llm_id: str | None = None  # model for the llm modes; empty means the default
     off_topic_override: float = 0.6  # sources this close overrule an "off_topic" label
 
+    # Memory (src/opsonafit/memory.py): recent turns up to a token budget, a
+    # running summary of older turns, and a profile of facts the user states
+    memory_enabled: bool = True
+    history_token_budget: int = 1200
+    memory_llm_id: str | None = None  # model for summaries; empty means the default
+
     # Abuse protection
     rate_limit_max_requests: int = 30
     rate_limit_window_seconds: int = 60
