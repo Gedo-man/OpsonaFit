@@ -2,11 +2,23 @@
 
 from __future__ import annotations
 
+from typing import Literal
+
 from pydantic import BaseModel, Field
+
+MAX_HISTORY_TURNS = 6
+
+
+class HistoryTurn(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str = Field(max_length=4000)
 
 
 class AskRequest(BaseModel):
     question: str = Field(min_length=1, max_length=1000)
+    # Earlier messages of the same chat, oldest first, so follow-up questions
+    # such as "what about for women?" can be understood.
+    history: list[HistoryTurn] = Field(default_factory=list, max_length=2 * MAX_HISTORY_TURNS)
     k: int = Field(default=4, ge=1, le=10)
     llm_id: str | None = None
 

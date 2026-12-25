@@ -66,3 +66,20 @@ def test_rate_limit_returns_429():
 def test_rejects_empty_or_huge_questions(question):
     with make_client() as c:
         assert c.post("/api/ask", json={"question": question}).status_code == 422
+
+
+def test_ask_accepts_history_and_rejects_too_much():
+    turn = {"role": "user", "content": "How much protein do athletes need?"}
+    with make_client() as client:
+        _check_history(client, turn)
+
+
+def _check_history(client, turn):
+    ok = client.post("/api/ask", json={"question": "and for women?", "history": [turn]})
+    assert ok.status_code == 200
+    too_many = client.post("/api/ask", json={"question": "and?", "history": [turn] * 13})
+    assert too_many.status_code == 422
+    bad_role = client.post(
+        "/api/ask", json={"question": "and?", "history": [{"role": "system", "content": "x"}]}
+    )
+    assert bad_role.status_code == 422

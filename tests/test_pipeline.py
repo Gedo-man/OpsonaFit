@@ -76,3 +76,45 @@ def test_empty_model_output_is_an_error_not_a_blank_answer():
     events = list(answerer([PROTEIN_HIT], FakeProvider(pieces=("", "  "))).run("How much protein?"))
     assert events[-1]["type"] == "error"
     assert not any(e["type"] == "done" for e in events)
+
+
+class TopicRetriever(FakeRetriever):
+    """Finds the protein passage only when the query mentions protein."""
+
+    def retrieve(self, query, k=3):
+        self.calls.append((query, k))
+        score = 0.8 if "protein" in query.lower() else 0.1
+        return [{**PROTEIN_HIT, "score": score}][:k]
+
+
+HISTORY = [
+    {"role": "user", "content": "How much protein do athletes need?"},
+    {"role": "assistant", "content": "About 1.2 to 2.0 g per kg a day [1]."},
+]
+
+
+def test_follow_up_question_is_searched_with_the_previous_question():
+    provider = FakeProvider()
+    a = Answerer(TopicRetriever(), LLMRouter({"local": provider}), relevance_threshold=0.4)
+    result = a.answer("What about for women?", history=HISTORY)
+    assert result["abstained"] is False
+    queries = [q for q, _ in a.retriever.calls]
+    assert queries == [
+        "What about for women?",
+        "How much protein do athletes need? What about for women?",
+    ]
+    messages = provider.calls[0][1]
+    assert [m["role"] for m in messages] == ["system", "user", "assistant", "user"]
+    assert "[1]" not in messages[2]["content"]
+    assert messages[-1]["content"].endswith("Question: What about for women?")
+
+
+def test_follow_up_without_history_still_abstains():
+    a = Answerer(TopicRetriever(), LLMRouter({"local": FakeProvider()}), relevance_threshold=0.4)
+    assert a.answer("What about for women?")["abstained"] is True
+
+
+def test_new_topic_in_a_chat_keeps_its_own_search():
+    a = answerer()
+    a.answer("Is fiber good for runners?", history=HISTORY)
+    assert a.retriever.calls[0][0] == "Is fiber good for runners?"

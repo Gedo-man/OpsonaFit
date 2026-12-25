@@ -44,6 +44,17 @@ def dense_score(hit: dict) -> float:
     return 0.0
 
 
+def _best(hits: list[dict]) -> float:
+    return max((dense_score(h) for h in hits), default=0.0)
+
+
+def last_user_message(history: list[dict] | None) -> str:
+    for turn in reversed(history or []):
+        if turn.get("role") == "user" and (turn.get("content") or "").strip():
+            return turn["content"].strip()[:500]
+    return ""
+
+
 @dataclass
 class Answerer:
     retriever: SupportsRetrieve
@@ -52,7 +63,13 @@ class Answerer:
     temperature: float = 0.2
     max_tokens: int = 700
 
-    def run(self, question: str, k: int = 4, llm_id: str | None = None) -> Iterator[Event]:
+    def run(
+        self,
+        question: str,
+        k: int = 4,
+        llm_id: str | None = None,
+        history: list[dict] | None = None,
+    ) -> Iterator[Event]:
         found = analyse(question)
         intent = found.intent
         meta: Event = {"type": "meta", "intent": intent.value}
@@ -69,8 +86,7 @@ class Answerer:
             yield from self._social(question, llm_id)
             return
 
-        hits = self.retriever.retrieve(question, k=k)
-        best = max((dense_score(h) for h in hits), default=0.0)
+        hits, best = self._search(question, history, k)
         if best < self.relevance_threshold:
             logger.info("Abstaining: best cosine %.3f < %.3f", best, self.relevance_threshold)
             yield from self._fixed(prompts.ABSTAIN_REPLY, abstained=True, best_score=best)
@@ -81,9 +97,27 @@ class Answerer:
             for n, h in enumerate(hits, start=1)
         ]
         yield {"type": "sources", "sources": sources}
-        yield from self._generate(prompts.answer_messages(question, hits), llm_id)
+        yield from self._generate(prompts.answer_messages(question, hits, history), llm_id)
 
     # ------------------------------------------------------------------ helpers
+
+    def _search(
+        self, question: str, history: list[dict] | None, k: int
+    ) -> tuple[list[dict], float]:
+        """Search with the question alone and, in a conversation, with the
+        previous question added; keep whichever finds the closer passage.
+
+        A follow-up such as "what about for women?" finds nothing on its own,
+        while a new topic in the same chat is best searched alone.
+        """
+        hits = self.retriever.retrieve(question, k=k)
+        best = _best(hits)
+        previous = last_user_message(history)
+        if previous:
+            joined = self.retriever.retrieve(f"{previous} {question}", k=k)
+            if _best(joined) > best:
+                hits, best = joined, _best(joined)
+        return hits, best
 
     def _fixed(self, text: str, abstained: bool = False, **extra: Any) -> Iterator[Event]:
         yield {"type": "token", "text": text}
@@ -141,10 +175,16 @@ class Answerer:
             return
         yield {"type": "done", "answer": answer, "abstained": False}
 
-    def answer(self, question: str, k: int = 4, llm_id: str | None = None) -> dict[str, Any]:
+    def answer(
+        self,
+        question: str,
+        k: int = 4,
+        llm_id: str | None = None,
+        history: list[dict] | None = None,
+    ) -> dict[str, Any]:
         """Run the pipeline to completion and return one JSON-friendly result."""
         result: dict[str, Any] = {"question": question, "sources": [], "answer": None}
-        for event in self.run(question, k, llm_id):
+        for event in self.run(question, k, llm_id, history):
             kind = event["type"]
             if kind == "meta":
                 result["intent"] = event["intent"]

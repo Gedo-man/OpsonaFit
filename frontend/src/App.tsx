@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { type About, type ModelInfo, askStream, getAbout, getModels } from './api'
+import { type About, type HistoryTurn, type ModelInfo, askStream, getAbout, getModels } from './api'
 import { AboutDialog } from './components/AboutDialog'
 import { Composer } from './components/Composer'
 import { EmptyState } from './components/EmptyState'
@@ -12,6 +12,20 @@ type Theme = 'light' | 'dark'
 // Always starts in light, whatever the system setting. Only a click on the
 // button is remembered. (The old 'theme' key also stored the system setting.)
 const THEME_KEY = 'theme-choice'
+
+// The server accepts at most six earlier question and answer pairs.
+const HISTORY_TURNS = 6
+
+/** Earlier answered turns, oldest first, so the server can read follow-ups. */
+function historyOf(turns: Turn[]): HistoryTurn[] {
+  return turns
+    .filter((t) => t.status === 'done' && t.answer && t.intent !== 'crisis' && !t.abstained)
+    .slice(-HISTORY_TURNS)
+    .flatMap((t) => [
+      { role: 'user' as const, content: t.question.slice(0, 1000) },
+      { role: 'assistant' as const, content: t.answer.slice(0, 4000) },
+    ])
+}
 
 function initialTheme(): Theme {
   return localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light'
@@ -26,6 +40,8 @@ export default function App() {
   const [panel, setPanel] = useState<{ turnId: string; n: number | null } | null>(null)
   const [theme, setTheme] = useState<Theme>(initialTheme)
   const abortRef = useRef<AbortController | null>(null)
+  const turnsRef = useRef<Turn[]>([])
+  turnsRef.current = turns
   const endRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -62,11 +78,12 @@ export default function App() {
       const controller = new AbortController()
       abortRef.current = controller
       const id = crypto.randomUUID()
+      const history = historyOf(turnsRef.current)
       setTurns((all) => [...all, { id, question, answer: '', sources: [], status: 'waiting' }])
 
       try {
         await askStream(
-          { question, llm_id: model },
+          { question, llm_id: model, history },
           (e) => {
             switch (e.type) {
               case 'meta':

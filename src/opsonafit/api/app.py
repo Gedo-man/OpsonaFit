@@ -75,6 +75,10 @@ def _about() -> dict[str, Any]:
     return {"sources": [source], "retrieval_eval": evaluation}
 
 
+def _history(req: AskRequest) -> list[dict[str, str]]:
+    return [t.model_dump() for t in req.history]
+
+
 def create_app(
     services: Services | None = None,
     settings: Settings | None = None,
@@ -129,14 +133,14 @@ def create_app(
 
     @app.post("/api/ask", response_model=AskResponse)
     def ask(req: AskRequest, request: Request) -> dict[str, Any]:
-        return svc(request).answerer.answer(req.question, req.k, req.llm_id)
+        return svc(request).answerer.answer(req.question, req.k, req.llm_id, _history(req))
 
     @app.post("/api/ask/stream")
     async def ask_stream(req: AskRequest, request: Request) -> StreamingResponse:
         answerer = svc(request).answerer
         return StreamingResponse(
             stream_events(
-                lambda: answerer.run(req.question, req.k, req.llm_id),
+                lambda: answerer.run(req.question, req.k, req.llm_id, _history(req)),
                 settings.sse_keepalive_seconds,
             ),
             media_type="text/event-stream",

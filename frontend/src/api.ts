@@ -25,7 +25,7 @@ export interface About {
 }
 
 export type StreamEvent =
-  | { type: 'meta'; intent: 'question' | 'social' | 'crisis' }
+  | { type: 'meta'; intent: 'question' | 'social' | 'crisis'; crisis?: string }
   | { type: 'sources'; sources: Source[] }
   | { type: 'model'; id: string }
   | { type: 'token'; text: string }
@@ -44,9 +44,14 @@ export async function getAbout(): Promise<About> {
   return res.json()
 }
 
+export interface HistoryTurn {
+  role: 'user' | 'assistant'
+  content: string
+}
+
 /** POST a question and call `onEvent` for every Server-Sent Event as it arrives. */
 export async function askStream(
-  body: { question: string; llm_id?: string | null },
+  body: { question: string; llm_id?: string | null; history?: HistoryTurn[] },
   onEvent: (e: StreamEvent) => void,
   signal?: AbortSignal,
 ): Promise<void> {

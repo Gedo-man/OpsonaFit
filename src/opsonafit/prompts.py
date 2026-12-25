@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from typing import Iterable
 
 CRISIS_REPLY = (
@@ -61,6 +62,12 @@ ANSWER_SYSTEM = (
 )
 
 
+FOLLOW_UP_NOTE = (
+    "Earlier messages of the conversation come before the question. Use them only to "
+    "understand what the question refers to; the facts must still come from the sources."
+)
+
+
 def format_sources(passages: Iterable[dict]) -> str:
     blocks = []
     for n, p in enumerate(passages, start=1):
@@ -69,9 +76,39 @@ def format_sources(passages: Iterable[dict]) -> str:
     return "\n\n".join(blocks)
 
 
-def answer_messages(question: str, passages: list[dict]) -> list[dict[str, str]]:
+HISTORY_CHARS = 1200
+
+_CITATION_RE = re.compile(r"\s*(\[\d+\])+")
+
+
+def history_messages(history: Iterable[dict] | None) -> list[dict[str, str]]:
+    """Earlier turns as chat messages, shortened and without citation marks.
+
+    Old answers cite sources that are no longer in the prompt, so their [n]
+    marks are removed to stop the model from reusing them.
+    """
+    out = []
+    for turn in history or ():
+        role = turn.get("role")
+        content = (turn.get("content") or "").strip()
+        if role not in ("user", "assistant") or not content:
+            continue
+        if role == "assistant":
+            content = _CITATION_RE.sub("", content)
+        out.append({"role": role, "content": content[:HISTORY_CHARS]})
+    return out
+
+
+def answer_messages(
+    question: str, passages: list[dict], history: Iterable[dict] | None = None
+) -> list[dict[str, str]]:
+    system = ANSWER_SYSTEM
+    earlier = history_messages(history)
+    if earlier:
+        system += " " + FOLLOW_UP_NOTE
     return [
-        {"role": "system", "content": ANSWER_SYSTEM},
+        {"role": "system", "content": system},
+        *earlier,
         {
             "role": "user",
             "content": f"Sources:\n\n{format_sources(passages)}\n\nQuestion: {question}",
