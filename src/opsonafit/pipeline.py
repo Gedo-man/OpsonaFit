@@ -45,7 +45,7 @@ def dense_score(hit: dict) -> float:
 
 
 def match_kind(hit: dict) -> str:
-    """"meaning" when the passage has a cosine score, "keyword" when only BM25 found it."""
+    """ "meaning" when the passage has a cosine score, "keyword" when only BM25 found it."""
     if "dense_score" in hit or hit.get("score_type", "dense") == "dense":
         return "meaning"
     return "keyword"

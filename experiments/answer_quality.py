@@ -7,6 +7,8 @@ passage?". This asks "did the user get a correct, cited answer, and fast?":
 - cited:      the answer cites at least one source by its number, e.g. [2]
 - fact match: share of the gold answer's key words found in the answer
               (a cheap, transparent proxy; read the per-question log too)
+- supported:  share of cited sentences whose words appear in the passage they
+              cite (src/opsonafit/citations.py); unsupported ones are listed
 - refused:    off-topic questions the assistant correctly declined
 - latency:    time to first token and to the full answer
 
@@ -28,6 +30,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from opsonafit.api.app import build_services  # noqa: E402
+from opsonafit.citations import check_answer, support_rate  # noqa: E402
 from opsonafit.config import get_settings  # noqa: E402
 
 OFF_TOPIC = [
@@ -93,7 +96,12 @@ def main(argv: list[str] | None = None) -> int:
         "--llm-id", default=None, help="Model id from /api/models (default: server default)"
     )
     parser.add_argument("--limit", type=int, default=0, help="Only the first N gold questions")
-    parser.add_argument("--out", type=Path, default=ROOT / "results" / "answer_quality.json")
+    parser.add_argument(
+        "--out",
+        type=lambda v: Path(v) if v else None,
+        default=ROOT / "results" / "answer_quality.json",
+        help="Where to write the result; empty to skip writing",
+    )
     args = parser.parse_args(argv)
 
     services = build_services(get_settings())
@@ -108,12 +116,15 @@ def main(argv: list[str] | None = None) -> int:
         r = timed_run(answerer, g["question"], llm_id)
         numbers = {s["n"] for s in r["sources"]}
         cited = {int(n) for n in re.findall(r"\[(\d+)\]", r["answer"] or "")}
+        checks = check_answer(r["answer"] or "", {s["n"]: s["text"] for s in r["sources"]})
         row = {
             "id": g["id"],
             "question": g["question"],
             "answered": not r["abstained"] and not r["error"],
             "cited": bool(cited & numbers),
             "fact_match": round(fact_match(g["answer"], r["answer"] or ""), 3),
+            "supported": support_rate(checks),
+            "unsupported": [c.sentence for c in checks if not c.supported],
             "seconds": round(r["seconds"], 2),
             "first_token_seconds": r["first_token_seconds"] and round(r["first_token_seconds"], 2),
             "error": r["error"],
@@ -122,7 +133,7 @@ def main(argv: list[str] | None = None) -> int:
         rows.append(row)
         print(
             f"{g['id']}: answered={row['answered']} cited={row['cited']} "
-            f"fact={row['fact_match']:.2f} {row['seconds']:.1f}s"
+            f"fact={row['fact_match']:.2f} supported={row['supported']} {row['seconds']:.1f}s"
         )
 
     refused = []
@@ -139,6 +150,11 @@ def main(argv: list[str] | None = None) -> int:
         "cited": sum(r["cited"] for r in rows) / len(rows),
         "fact_match_mean": statistics.mean(r["fact_match"] for r in rows),
         "fact_match_ge_0_5": sum(r["fact_match"] >= 0.5 for r in rows) / len(rows),
+        "citations_supported": statistics.mean(
+            r["supported"] for r in rows if r["supported"] is not None
+        )
+        if any(r["supported"] is not None for r in rows)
+        else None,
         "off_topic_n": len(OFF_TOPIC),
         "off_topic_refused": sum(refused) / len(OFF_TOPIC),
         "seconds_p50": pct([r["seconds"] for r in answered], 0.5),
