@@ -25,7 +25,10 @@ if [ "$START_LLAMA" = "1" ] && [ -f "${LLAMA_MODEL_PATH:-}" ]; then
   echo "llama-server starting (pid $pids)"
 fi
 
-python -m uvicorn opsonafit.main:app --host 0.0.0.0 --port "$PORT" --proxy-headers --forwarded-allow-ips='*' &
+# No --forwarded-allow-ips='*': with it uvicorn takes the first X-Forwarded-For
+# entry, which a visitor can set. The app reads the header itself
+# (src/opsonafit/api/ratelimit.py, FORWARDED_HOPS).
+python -m uvicorn opsonafit.main:app --host 0.0.0.0 --port "$PORT" &
 pids="$pids $!"
 
 # Exit as soon as any child exits.

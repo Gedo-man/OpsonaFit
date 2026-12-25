@@ -46,6 +46,9 @@ class Settings(BaseSettings):
     # Abuse protection
     rate_limit_max_requests: int = 30
     rate_limit_window_seconds: int = 60
+    # Proxies in front of the app that append to X-Forwarded-For (1 on the
+    # Hugging Face Space). 0 ignores the header and uses the connecting address.
+    forwarded_hops: int = 1
     sse_keepalive_seconds: float = 10.0
 
     # Generation

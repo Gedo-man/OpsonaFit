@@ -96,7 +96,9 @@ def create_app(
 
     @app.middleware("http")
     async def rate_limit(request: Request, call_next):
-        if request.url.path.startswith("/api/ask") and not limiter.allow(client_key(request)):
+        if request.url.path.startswith("/api/ask") and not limiter.allow(
+            client_key(request, settings.forwarded_hops)
+        ):
             return JSONResponse(
                 {"detail": "Too many questions in a short time. Wait a minute and try again."},
                 status_code=429,
