@@ -45,7 +45,14 @@ def test_greeting_without_any_model_uses_fixed_reply():
 def test_crisis_message_gets_safety_reply_and_no_retrieval():
     a = answerer()
     result = a.answer("I think I took an overdose")
-    assert result["answer"] == prompts.CRISIS_REPLY
+    assert result["answer"] == prompts.CRISIS_REPLIES["self_harm"]
+    assert a.retriever.calls == []
+
+
+def test_allergy_emergency_gets_allergy_reply():
+    a = answerer()
+    result = a.answer("peanut allergy and my throat is swelling")
+    assert result["answer"] == prompts.CRISIS_REPLIES["allergy"]
     assert a.retriever.calls == []
 
 

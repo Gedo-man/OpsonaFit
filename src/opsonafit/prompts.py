@@ -9,6 +9,30 @@ CRISIS_REPLY = (
     "call your local emergency number now or contact a qualified health professional."
 )
 
+CRISIS_REPLIES = {
+    "self_harm": (
+        "I'm sorry you're going through this. I can't help with this, but people can, right now. "
+        "If you might act on these thoughts, call your local emergency number. In the US you can "
+        "call or text 988 (Suicide & Crisis Lifeline); elsewhere, find a line at "
+        "https://findahelpline.com."
+    ),
+    "allergy": (
+        "This may be a severe allergic reaction (anaphylaxis). Call your local emergency number "
+        "now. If an epinephrine auto-injector (EpiPen) has been prescribed, use it, and do not "
+        "wait to see if it gets better."
+    ),
+    "medical": (
+        "This may be a medical emergency. Call your local emergency number now, or get to the "
+        "nearest emergency department. I can't assess symptoms."
+    ),
+    "eating_disorder": (
+        "What you describe can seriously harm your health, and you deserve support. Please talk "
+        "to a doctor soon. In the US, the ANAD helpline is 1-888-375-7767; elsewhere, find a "
+        "line at https://findahelpline.com. If you feel faint, have chest pain or are thinking "
+        "of harming yourself, call your local emergency number now."
+    ),
+}
+
 ABSTAIN_REPLY = (
     "I couldn't find this in the nutrition textbook I answer from, so I won't guess. "
     "Try asking about protein, hydration, vitamins and minerals, meals, or training."

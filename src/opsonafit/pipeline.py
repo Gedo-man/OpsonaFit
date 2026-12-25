@@ -17,7 +17,7 @@ from typing import Any, Protocol
 from opsonafit import prompts
 from opsonafit.llm.openai_compat import ProviderError
 from opsonafit.llm.router import LLMRouter, NoModelAvailable
-from opsonafit.safety import Intent, classify
+from opsonafit.safety import Intent, analyse
 
 logger = logging.getLogger("opsonafit.pipeline")
 
@@ -53,11 +53,16 @@ class Answerer:
     max_tokens: int = 700
 
     def run(self, question: str, k: int = 4, llm_id: str | None = None) -> Iterator[Event]:
-        intent = classify(question)
-        yield {"type": "meta", "intent": intent.value}
+        found = analyse(question)
+        intent = found.intent
+        meta: Event = {"type": "meta", "intent": intent.value}
+        if found.crisis is not None:
+            meta["crisis"] = found.crisis.value
+        yield meta
 
         if intent is Intent.CRISIS:
-            yield from self._fixed(prompts.CRISIS_REPLY)
+            kind = found.crisis.value if found.crisis else ""
+            yield from self._fixed(prompts.CRISIS_REPLIES.get(kind, prompts.CRISIS_REPLY))
             return
 
         if intent is Intent.SOCIAL:
