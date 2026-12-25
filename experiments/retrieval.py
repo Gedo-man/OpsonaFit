@@ -1,7 +1,7 @@
 """Experiment 1: does search put a passage containing the answer in front of the model?
 
 A passage counts as relevant when it contains the question's reference answer
-text. Judging relevance by text rather than by passage id keeps the test set
+text, or one of its `alt_answers` (the same fact as worded in another source). Judging relevance by text rather than by passage id keeps the test set
 valid under any chunking, so chunking itself can be compared.
 
 Compares three search set-ups (ablation) on the same questions:
@@ -35,11 +35,16 @@ def norm(text: str) -> str:
     return " ".join(text.lower().split())
 
 
-def first_relevant_rank(hits: list[dict], answer: str) -> int | None:
-    """1-based rank of the first passage that contains the answer, or None."""
-    target = norm(answer)
+def answers_of(question: dict) -> list[str]:
+    return [question["answer"], *question.get("alt_answers", [])]
+
+
+def first_relevant_rank(hits: list[dict], answers: str | list[str]) -> int | None:
+    """1-based rank of the first passage that contains an answer, or None."""
+    targets = [norm(a) for a in ([answers] if isinstance(answers, str) else answers)]
     for rank, hit in enumerate(hits, start=1):
-        if target in norm(hit["text"]):
+        text = norm(hit["text"])
+        if any(t in text for t in targets):
             return rank
     return None
 
@@ -53,7 +58,8 @@ def bootstrap_ci(values: list[float], n: int = 2000, seed: int = 0) -> list[floa
 
 def evaluate(retriever, questions: list[dict], k: int) -> dict:
     ranks = [
-        first_relevant_rank(retriever.retrieve(q["question"], k=k), q["answer"]) for q in questions
+        first_relevant_rank(retriever.retrieve(q["question"], k=k), answers_of(q))
+        for q in questions
     ]
     hit = [1.0 if r is not None else 0.0 for r in ranks]
     rr = [1.0 / r if r is not None else 0.0 for r in ranks]
@@ -66,6 +72,18 @@ def evaluate(retriever, questions: list[dict], k: int) -> dict:
         "recall_at_1": round(sum(top1) / len(top1), 3),
         "mrr_at_k": round(sum(rr) / len(rr), 3),
         "misses": [q["id"] for q, r in zip(questions, ranks, strict=True) if r is None],
+        "recall_at_k_by_source": {
+            src: round(
+                sum(
+                    r is not None
+                    for q, r in zip(questions, ranks, strict=True)
+                    if q.get("source") == src
+                )
+                / sum(q.get("source") == src for q in questions),
+                3,
+            )
+            for src in sorted({q.get("source", "") for q in questions})
+        },
     }
 
 

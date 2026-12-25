@@ -23,7 +23,11 @@ class Settings(BaseSettings):
     top_k: int = 4
     relevance_threshold: float = 0.4  # minimum dense cosine of the best passage
     index_dir: Path = ROOT / "data" / "index"
-    chapters_path: Path = ROOT / "data" / "raw" / "chapters.jsonl"
+    # Knowledge base files, one row per chapter or section (see data/DATASHEET.md)
+    corpus_files: list[Path] = [
+        ROOT / "data" / "raw" / "chapters.jsonl",
+        ROOT / "data" / "raw" / "human_nutrition.jsonl",
+    ]
     chunk_max_chars: int = 900
     chunk_overlap: int = 1  # sentences shared by neighbouring passages
 

@@ -122,7 +122,13 @@ def main(argv: list[str] | None = None) -> int:
             "question": g["question"],
             "answered": not r["abstained"] and not r["error"],
             "cited": bool(cited & numbers),
-            "fact_match": round(fact_match(g["answer"], r["answer"] or ""), 3),
+            "fact_match": round(
+                max(
+                    fact_match(a, r["answer"] or "")
+                    for a in [g["answer"], *g.get("alt_answers", [])]
+                ),
+                3,
+            ),
             "supported": support_rate(checks),
             "unsupported": [c.sentence for c in checks if not c.supported],
             "seconds": round(r["seconds"], 2),

@@ -21,7 +21,13 @@ export interface ModelInfo {
 
 export interface About {
   chunks: number
-  sources: { source_title: string; source_url: string; license: string; license_url: string }[]
+  sources: {
+    source_title: string
+    source_url: string
+    license: string
+    license_url: string
+    licenses?: { license: string; license_url: string }[]
+  }[]
   retrieval_eval: { k: number; n: number; recall_at_k: number; model: string } | null
 }
 

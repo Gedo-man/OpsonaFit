@@ -1,77 +1,114 @@
 {
   "main": {
     "k": 4,
-    "n": 49,
-    "recall_at_k": 0.939,
+    "n": 96,
+    "recall_at_k": 0.938,
     "recall_at_k_ci95": [
-      0.857,
-      1.0
+      0.885,
+      0.979
     ],
-    "recall_at_1": 0.694,
-    "mrr_at_k": 0.806,
+    "recall_at_1": 0.75,
+    "mrr_at_k": 0.831,
     "misses": [
       "g04",
-      "g24",
-      "g44"
+      "g12",
+      "g15",
+      "g26",
+      "g49",
+      "g082"
     ],
+    "recall_at_k_by_source": {
+      "Human Nutrition: 2020 Edition": 0.944,
+      "Nutrition: Science and Everyday Application": 0.936
+    },
     "model": "all-MiniLM-L6-v2"
   },
   "ablation": {
     "dense": {
       "k": 4,
-      "n": 49,
-      "recall_at_k": 0.796,
+      "n": 96,
+      "recall_at_k": 0.802,
       "recall_at_k_ci95": [
-        0.673,
-        0.898
+        0.719,
+        0.875
       ],
-      "recall_at_1": 0.531,
-      "mrr_at_k": 0.643,
+      "recall_at_1": 0.396,
+      "mrr_at_k": 0.566,
       "misses": [
         "g04",
         "g05",
         "g08",
+        "g12",
+        "g15",
+        "g17",
         "g22",
-        "g24",
         "g26",
-        "g27",
+        "g33",
         "g37",
-        "g42",
-        "g44"
-      ]
+        "g055",
+        "g056",
+        "g059",
+        "g069",
+        "g075",
+        "g081",
+        "g082",
+        "g085",
+        "g092"
+      ],
+      "recall_at_k_by_source": {
+        "Human Nutrition: 2020 Edition": 0.833,
+        "Nutrition: Science and Everyday Application": 0.795
+      }
     },
     "hybrid": {
       "k": 4,
-      "n": 49,
-      "recall_at_k": 0.918,
+      "n": 96,
+      "recall_at_k": 0.896,
       "recall_at_k_ci95": [
-        0.837,
-        0.98
+        0.833,
+        0.958
       ],
-      "recall_at_1": 0.612,
-      "mrr_at_k": 0.738,
+      "recall_at_1": 0.604,
+      "mrr_at_k": 0.73,
       "misses": [
         "g04",
+        "g05",
+        "g11",
+        "g12",
         "g15",
-        "g24",
-        "g44"
-      ]
+        "g22",
+        "g26",
+        "g44",
+        "g49",
+        "g082"
+      ],
+      "recall_at_k_by_source": {
+        "Human Nutrition: 2020 Edition": 0.944,
+        "Nutrition: Science and Everyday Application": 0.885
+      }
     },
     "hybrid+rerank": {
       "k": 4,
-      "n": 49,
-      "recall_at_k": 0.939,
+      "n": 96,
+      "recall_at_k": 0.938,
       "recall_at_k_ci95": [
-        0.857,
-        1.0
+        0.885,
+        0.979
       ],
-      "recall_at_1": 0.694,
-      "mrr_at_k": 0.806,
+      "recall_at_1": 0.75,
+      "mrr_at_k": 0.831,
       "misses": [
         "g04",
-        "g24",
-        "g44"
-      ]
+        "g12",
+        "g15",
+        "g26",
+        "g49",
+        "g082"
+      ],
+      "recall_at_k_by_source": {
+        "Human Nutrition: 2020 Edition": 0.944,
+        "Nutrition: Science and Everyday Application": 0.936
+      }
     }
   },
   "config": {
@@ -79,6 +116,6 @@
     "reranker_model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
     "chunk_max_chars": 900,
     "chunk_overlap_sentences": 1,
-    "passages": 678
+    "passages": 2186
   }
 }

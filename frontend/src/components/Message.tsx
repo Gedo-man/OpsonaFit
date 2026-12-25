@@ -48,10 +48,10 @@ export function Message({ turn, modelLabel, activeSource, onCite, onRetry }: Pro
               <i />
               <i />
             </span>
-            {turn.sources.length ? `Found ${turn.sources.length} passages. Writing the answer…` : 'Searching the textbook…'}
+            {turn.sources.length ? `Found ${turn.sources.length} passages. Writing the answer…` : 'Searching the textbooks…'}
           </div>
         )}
-        {notice === 'abstain' && <div className="notice-title">Not in the textbook</div>}
+        {notice === 'abstain' && <div className="notice-title">Not in the textbooks</div>}
         {notice === 'crisis' && <div className="notice-title">Please get help now</div>}
         {turn.answer && <div className="prose">{renderAnswer(turn.answer, (n) => onCite(turn.id, n), nums)}</div>}
         {turn.status === 'streaming' && <span className="caret" aria-hidden="true" />}

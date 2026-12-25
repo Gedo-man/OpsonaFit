@@ -30,7 +30,7 @@ def make_retriever(settings: Settings) -> Retriever:
 
 def passages_for(settings: Settings) -> list[dict]:
     spec = ChunkSpec(max_chars=settings.chunk_max_chars, overlap_sentences=settings.chunk_overlap)
-    return build_passages(load_chapters(settings.chapters_path), spec)
+    return build_passages(load_chapters(*settings.corpus_files), spec)
 
 
 def load_or_build(settings: Settings) -> Retriever:

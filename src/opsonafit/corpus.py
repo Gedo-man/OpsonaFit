@@ -1,7 +1,8 @@
 """The knowledge base: textbook chapters in, retrieval passages out.
 
-`data/raw/chapters.jsonl` holds one row per chapter of the open textbook
-(see data/DATASHEET.md). Passages are cut from it on the fly by one
+Each file in `data/raw/` holds one row per chapter or section of an open
+textbook (see data/DATASHEET.md). A row may name its own source and license;
+rows that do not are from the first book below. Passages are cut from it on the fly by one
 deterministic chunker, so the corpus, its chunking and its fingerprint are
 fully reproducible from that single file and two numbers.
 """
@@ -31,12 +32,40 @@ class ChunkSpec:
     overlap_sentences: int = 1  # sentences repeated at the start of the next passage
 
 
-def load_chapters(path: Path) -> list[dict]:
-    chapters = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line]
+SOURCE_FIELDS = ("source_title", "source_url", "license", "license_url")
+DEFAULT_SOURCE = {
+    "source_title": BOOK_TITLE,
+    "source_url": BOOK_URL,
+    "license": LICENSE,
+    "license_url": LICENSE_URL,
+}
+
+
+def load_chapters(*paths: Path) -> list[dict]:
+    """Read one or more chapter files; ids must be unique across all of them."""
+    chapters = []
+    for path in paths:
+        text = path.read_text(encoding="utf-8")
+        chapters += [json.loads(line) for line in text.splitlines() if line]
     ids = [c["id"] for c in chapters]
     if len(ids) != len(set(ids)):
-        raise ValueError(f"Duplicate chapter ids in {path}")
+        raise ValueError(f"Duplicate chapter ids in {', '.join(map(str, paths))}")
     return chapters
+
+
+def source_of(chapter: dict) -> dict:
+    return {f: chapter.get(f) or DEFAULT_SOURCE[f] for f in SOURCE_FIELDS}
+
+
+def sources_of(chapters: list[dict]) -> list[dict]:
+    """Each distinct source once, in order of first appearance, with its licenses."""
+    seen: dict[str, dict] = {}
+    for chapter in chapters:
+        src = source_of(chapter)
+        entry = seen.setdefault(src["source_title"], {**src, "licenses": []})
+        if src["license"] not in [lic["license"] for lic in entry["licenses"]]:
+            entry["licenses"].append({"license": src["license"], "license_url": src["license_url"]})
+    return list(seen.values())
 
 
 def split_sentences(text: str) -> list[str]:
@@ -76,10 +105,8 @@ def build_passages(chapters: list[dict], spec: ChunkSpec) -> list[dict]:
                     "chapter_id": chapter["id"],
                     "title": chapter["title"],
                     "text": text,
-                    "source_title": BOOK_TITLE,
-                    "source_url": chapter.get("url") or BOOK_URL,
-                    "license": LICENSE,
-                    "license_url": LICENSE_URL,
+                    **source_of(chapter),
+                    "source_url": chapter.get("url") or source_of(chapter)["source_url"],
                 }
             )
     return passages

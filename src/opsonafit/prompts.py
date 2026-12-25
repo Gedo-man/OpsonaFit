@@ -35,18 +35,18 @@ CRISIS_REPLIES = {
 }
 
 ABSTAIN_REPLY = (
-    "I couldn't find this in the nutrition textbook I answer from, so I won't guess. "
+    "I couldn't find this in the nutrition textbooks I answer from, so I won't guess. "
     "Try asking about protein, hydration, vitamins and minerals, meals, or training."
 )
 
 SOCIAL_NO_MODEL = (
     "Hi! Ask me a nutrition question, about protein, hydration, vitamins, meals or "
-    "training, and I'll answer from an open nutrition textbook with sources."
+    "training, and I'll answer from open nutrition textbooks with sources."
 )
 
 SOCIAL_SYSTEM = (
     "You are OpsonaFit, an assistant that answers nutrition questions from an open "
-    "nutrition textbook and cites its sources. The user is greeting you or asking what "
+    "nutrition textbooks and cites its sources. The user is greeting you or asking what "
     "you do. Reply in two or three sentences: greet them if they greeted you, say what "
     "you can help with (protein, hydration, vitamins and minerals, meals, training), and "
     "invite a question. Do not state nutrition facts. Do not give medical advice."

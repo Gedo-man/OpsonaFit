@@ -10,7 +10,7 @@ interface Props {
 
 const STEPS = [
   ['Check', 'Greetings get a short reply; emergencies get a safety message. Nothing is searched.'],
-  ['Search', 'The question is matched against every textbook passage by meaning (embeddings) and by keywords (BM25), then the best are re-ranked.'],
+  ['Search', 'The question is matched against every passage of both textbooks by meaning (embeddings) and by keywords (BM25), then the best are re-ranked.'],
   ['Decide', 'If even the best passage is not similar enough, the assistant says it cannot answer instead of guessing.'],
   ['Write', 'A language model writes the answer using only those passages and cites each one by number.'],
 ]
@@ -51,7 +51,14 @@ export function AboutDialog({ open, about, models, onClose }: Props) {
                 <a href={s.source_url} target="_blank" rel="noreferrer">
                   {s.source_title}
                 </a>{' '}
-                · <a href={s.license_url} target="_blank" rel="noreferrer">{s.license}</a>
+                {(s.licenses ?? [{ license: s.license, license_url: s.license_url }]).map((l) => (
+                  <span key={l.license}>
+                    {' · '}
+                    <a href={l.license_url} target="_blank" rel="noreferrer">
+                      {l.license}
+                    </a>
+                  </span>
+                ))}
               </li>
             ))}
             <li>{about.chunks} passages indexed</li>

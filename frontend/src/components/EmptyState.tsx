@@ -26,8 +26,8 @@ export function EmptyState({ onAsk }: { onAsk: (q: string) => void }) {
         <Logo size={56} />
         <h1>Ask a nutrition question.</h1>
         <p>
-          Every answer comes from an open nutrition textbook and cites the passages it used. If the
-          textbook doesn't cover it, the assistant says so instead of guessing.
+          Every answer comes from two open nutrition textbooks and cites the passages it used. If the
+          textbooks don't cover it, the assistant says so instead of guessing.
         </p>
       </div>
       <div className="topics">

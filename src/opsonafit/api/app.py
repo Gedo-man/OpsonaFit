@@ -58,21 +58,16 @@ def build_services(settings: Settings) -> Services:
     return Services(answerer=answerer, router=router, chunk_count=len(retriever.meta))
 
 
-def _about() -> dict[str, Any]:
+def _about(settings: Settings) -> dict[str, Any]:
     from opsonafit import corpus
 
-    source = {
-        "source_title": corpus.BOOK_TITLE,
-        "source_url": corpus.BOOK_URL,
-        "license": corpus.LICENSE,
-        "license_url": corpus.LICENSE_URL,
-    }
+    sources = corpus.sources_of(corpus.load_chapters(*settings.corpus_files))
     evaluation = None
     result_path = ROOT / "results" / "retrieval.json"
     if result_path.exists():
         main = json.loads(result_path.read_text())["main"]
         evaluation = {k: main.get(k) for k in ("k", "n", "recall_at_k", "model")}
-    return {"sources": [source], "retrieval_eval": evaluation}
+    return {"sources": sources, "retrieval_eval": evaluation}
 
 
 def _history(req: AskRequest) -> list[dict[str, str]]:
@@ -127,9 +122,13 @@ def create_app(
             default=router.default(),
         )
 
+    about_cache: dict[str, Any] = {}
+
     @app.get("/api/about")
     def about(request: Request) -> dict[str, Any]:
-        return {**_about(), "chunks": svc(request).chunk_count}
+        if not about_cache:
+            about_cache.update(_about(settings))
+        return {**about_cache, "chunks": svc(request).chunk_count}
 
     @app.post("/api/ask", response_model=AskResponse)
     def ask(req: AskRequest, request: Request) -> dict[str, Any]:

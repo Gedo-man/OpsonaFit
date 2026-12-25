@@ -20,7 +20,7 @@ export function Header({ models, model, onModel, onAbout, onNew, onChats, theme,
         <Logo />
         <span className="brand-text">
           <span className="brand-name">OpsonaFit</span>
-          <span className="brand-tag">Cited answers from an open textbook</span>
+          <span className="brand-tag">Cited answers from open textbooks</span>
         </span>
       </button>
       <div className="header-actions">
