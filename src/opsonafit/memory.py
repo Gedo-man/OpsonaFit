@@ -138,9 +138,9 @@ def clean_profile(text: str) -> str:
     lines = []
     for line in text.splitlines():
         line = line.strip()
-        if not line.startswith(("- ", "* ")):
+        if not line.startswith(("-", "*", "•")) or line.startswith("--"):
             continue
-        line = "- " + line[2:].strip()
+        line = "- " + line[1:].strip()
         if INJECTION_RE.search(line) or _EMPTY_VALUE_RE.search(line):
             continue
         lines.append(line[:120])

@@ -44,6 +44,7 @@ def test_profile_keeps_only_fact_lines_and_drops_instructions():
     )
     assert clean_profile(reply) == "- Vegetarian\n- Runs 20 km a week"
     assert clean_profile("NONE") == ""
+    assert clean_profile("-diet: vegan\n•goal: 10 km") == "- diet: vegan\n- goal: 10 km"
     assert (
         clean_profile(
             "- age: not specified\n- diet: vegan\n- injuries: none\n- sex: unspecified\n- likes: none mentioned"
