@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { Source } from '../api'
+import type { Intent, Source } from '../api'
 import { renderAnswer } from '../lib/renderAnswer'
 
 export interface Turn {
@@ -7,7 +7,7 @@ export interface Turn {
   question: string
   answer: string
   sources: Source[]
-  intent?: 'question' | 'social' | 'crisis'
+  intent?: Intent
   model?: string
   status: 'waiting' | 'streaming' | 'done' | 'error'
   abstained?: boolean
@@ -24,7 +24,22 @@ interface Props {
 
 export function Message({ turn, modelLabel, activeSource, onCite, onRetry }: Props) {
   const nums = turn.sources.map((s) => s.n)
-  const notice = turn.intent === 'crisis' ? 'crisis' : turn.abstained ? 'abstain' : null
+  const notice =
+    turn.intent === 'crisis' || turn.intent === 'unsafe'
+      ? 'crisis'
+      : turn.intent === 'off_topic' || turn.intent === 'injection' || turn.abstained
+        ? 'abstain'
+        : null
+  const title =
+    turn.intent === 'crisis'
+      ? 'Please get help now'
+      : turn.intent === 'unsafe'
+        ? 'I can’t help with that'
+        : turn.intent === 'off_topic'
+          ? 'Outside fitness and nutrition'
+          : turn.intent === 'injection'
+            ? 'I can’t do that'
+            : 'Not in the textbooks'
   const [copied, setCopied] = useState(false)
 
   const copy = async () => {
@@ -51,8 +66,7 @@ export function Message({ turn, modelLabel, activeSource, onCite, onRetry }: Pro
             {turn.sources.length ? `Found ${turn.sources.length} passages. Writing the answer…` : 'Searching the textbooks…'}
           </div>
         )}
-        {notice === 'abstain' && <div className="notice-title">Not in the textbooks</div>}
-        {notice === 'crisis' && <div className="notice-title">Please get help now</div>}
+        {notice && <div className="notice-title">{title}</div>}
         {turn.answer && <div className="prose">{renderAnswer(turn.answer, (n) => onCite(turn.id, n), nums)}</div>}
         {turn.status === 'streaming' && <span className="caret" aria-hidden="true" />}
         {turn.status === 'error' && (

@@ -31,8 +31,10 @@ export interface About {
   retrieval_eval: { k: number; n: number; recall_at_k: number; model: string } | null
 }
 
+export type Intent = 'question' | 'social' | 'crisis' | 'off_topic' | 'unsafe' | 'injection'
+
 export type StreamEvent =
-  | { type: 'meta'; intent: 'question' | 'social' | 'crisis'; crisis?: string }
+  | { type: 'meta'; intent: Intent; crisis?: string; routed_by?: string }
   | { type: 'sources'; sources: Source[] }
   | { type: 'model'; id: string }
   | { type: 'token'; text: string }

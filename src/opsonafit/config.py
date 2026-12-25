@@ -43,6 +43,13 @@ class Settings(BaseSettings):
     hf_token: str | None = None
     default_llm_id: str | None = None
 
+    # Guardrails (src/opsonafit/guard.py): "semantic" (embeddings, the default),
+    # "semantic+llm" (ask the chat model when the semantic scores are close),
+    # "llm" (the chat model decides) or "keywords" (fixed rules only)
+    guard_mode: str = "semantic"
+    router_llm_id: str | None = None  # model for the llm modes; empty means the default
+    off_topic_override: float = 0.6  # sources this close overrule an "off_topic" label
+
     # Abuse protection
     rate_limit_max_requests: int = 30
     rate_limit_window_seconds: int = 60

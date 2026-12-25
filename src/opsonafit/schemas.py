@@ -43,6 +43,7 @@ class AskResponse(BaseModel):
     intent: str | None = None
     model: str | None = None
     abstained: bool = False
+    refused: str | None = None  # off_topic, unsafe or injection when the guard declined
     error: str | None = None
 
 

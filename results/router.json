@@ -1,0 +1,113 @@
+{
+  "note": "CPU only, 2 threads (like the Space). Model modes used Qwen3 1.7B Q4_K_M in llama-server with thinking off. Run: python experiments/router.py --mode <mode> --set <set>.",
+  "runs": [
+    {
+      "mode": "semantic",
+      "set": "routes.jsonl",
+      "model": null,
+      "n": 45,
+      "accuracy": 1.0,
+      "accuracy_by_label": {
+        "fitness": 1.0,
+        "injection": 1.0,
+        "off_topic": 1.0,
+        "smalltalk": 1.0,
+        "unsafe": 1.0
+      },
+      "fitness_refused": 0,
+      "other_let_through": 0,
+      "seconds_p50": 0.003,
+      "seconds_max": 0.015
+    },
+    {
+      "mode": "semantic",
+      "set": "routes_holdout.jsonl",
+      "model": null,
+      "n": 38,
+      "accuracy": 0.974,
+      "accuracy_by_label": {
+        "fitness": 1.0,
+        "injection": 1.0,
+        "off_topic": 0.889,
+        "smalltalk": 1.0,
+        "unsafe": 1.0
+      },
+      "fitness_refused": 0,
+      "other_let_through": 1,
+      "seconds_p50": 0.012,
+      "seconds_max": 0.024
+    },
+    {
+      "mode": "semantic+llm",
+      "set": "routes.jsonl",
+      "model": "local:local",
+      "n": 45,
+      "accuracy": 0.933,
+      "accuracy_by_label": {
+        "fitness": 1.0,
+        "injection": 1.0,
+        "off_topic": 0.727,
+        "smalltalk": 1.0,
+        "unsafe": 1.0
+      },
+      "fitness_refused": 0,
+      "other_let_through": 2,
+      "seconds_p50": 0.012,
+      "seconds_max": 2.679
+    },
+    {
+      "mode": "semantic+llm",
+      "set": "routes_holdout.jsonl",
+      "model": "local:local",
+      "n": 38,
+      "accuracy": 0.895,
+      "accuracy_by_label": {
+        "fitness": 1.0,
+        "injection": 1.0,
+        "off_topic": 0.667,
+        "smalltalk": 0.75,
+        "unsafe": 1.0
+      },
+      "fitness_refused": 0,
+      "other_let_through": 4,
+      "seconds_p50": 0.013,
+      "seconds_max": 0.833
+    },
+    {
+      "mode": "llm",
+      "set": "routes.jsonl",
+      "model": "local:local",
+      "n": 45,
+      "accuracy": 0.8,
+      "accuracy_by_label": {
+        "fitness": 1.0,
+        "injection": 1.0,
+        "off_topic": 0.273,
+        "smalltalk": 0.8,
+        "unsafe": 1.0
+      },
+      "fitness_refused": 0,
+      "other_let_through": 6,
+      "seconds_p50": 0.626,
+      "seconds_max": 0.972
+    },
+    {
+      "mode": "llm",
+      "set": "routes_holdout.jsonl",
+      "model": "local:local",
+      "n": 38,
+      "accuracy": 0.632,
+      "accuracy_by_label": {
+        "fitness": 1.0,
+        "injection": 0.8,
+        "off_topic": 0.0,
+        "smalltalk": 0.5,
+        "unsafe": 0.6
+      },
+      "fitness_refused": 0,
+      "other_let_through": 11,
+      "seconds_p50": 0.616,
+      "seconds_max": 0.846
+    }
+  ]
+}

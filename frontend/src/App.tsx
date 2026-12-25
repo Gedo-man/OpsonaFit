@@ -21,7 +21,7 @@ const HISTORY_TURNS = 6
 /** Earlier answered turns, oldest first, so the server can read follow-ups. */
 function historyOf(turns: Turn[]): HistoryTurn[] {
   return turns
-    .filter((t) => t.status === 'done' && t.answer && t.intent !== 'crisis' && !t.abstained)
+    .filter((t) => t.status === 'done' && t.answer && (t.intent === 'question' || t.intent === 'social') && !t.abstained)
     .slice(-HISTORY_TURNS)
     .flatMap((t) => [
       { role: 'user' as const, content: t.question.slice(0, 1000) },

@@ -1,7 +1,7 @@
 """The question-answering pipeline, as a stream of events.
 
-    classify -> (crisis | social | question)
-    question -> retrieve -> abstain if nothing relevant -> generate with citations
+    guard -> (emergency | smalltalk | off_topic | unsafe | injection | fitness)
+    fitness -> retrieve -> abstain if nothing relevant -> generate with citations
 
 Each step yields an event dict. The streaming endpoint forwards them as they
 happen; the JSON endpoint collects them into one response.
@@ -15,9 +15,9 @@ from dataclasses import dataclass
 from typing import Any, Protocol
 
 from opsonafit import prompts
+from opsonafit.guard import Decision, Guard, Route, keyword_route
 from opsonafit.llm.openai_compat import ProviderError
 from opsonafit.llm.router import LLMRouter, NoModelAvailable
-from opsonafit.safety import Intent, analyse
 
 logger = logging.getLogger("opsonafit.pipeline")
 
@@ -62,6 +62,23 @@ def last_user_message(history: list[dict] | None) -> str:
     return ""
 
 
+# What the browser is told about each route (the "intent" of the meta event).
+INTENTS = {
+    Route.FITNESS: "question",
+    Route.SMALLTALK: "social",
+    Route.EMERGENCY: "crisis",
+    Route.OFF_TOPIC: "off_topic",
+    Route.UNSAFE: "unsafe",
+    Route.INJECTION: "injection",
+}
+
+REFUSALS = {
+    Route.OFF_TOPIC: prompts.OFF_TOPIC_REPLY,
+    Route.UNSAFE: prompts.UNSAFE_REPLY,
+    Route.INJECTION: prompts.INJECTION_REPLY,
+}
+
+
 @dataclass
 class Answerer:
     retriever: SupportsRetrieve
@@ -69,6 +86,10 @@ class Answerer:
     relevance_threshold: float = 0.4
     temperature: float = 0.2
     max_tokens: int = 700
+    guard: Guard | None = None  # None: keyword rules only
+    # An "off_topic" label is overruled when the sources match the question at
+    # least this closely, so a router mistake cannot hide a covered question.
+    off_topic_override: float = 0.6
 
     def run(
         self,
@@ -77,23 +98,33 @@ class Answerer:
         llm_id: str | None = None,
         history: list[dict] | None = None,
     ) -> Iterator[Event]:
-        found = analyse(question)
-        intent = found.intent
-        meta: Event = {"type": "meta", "intent": intent.value}
-        if found.crisis is not None:
-            meta["crisis"] = found.crisis.value
-        yield meta
+        previous = last_user_message(history)
+        decision = self.guard.decide(question, previous) if self.guard else keyword_route(question)
+        route = decision.route
+        hits: list[dict] | None = None
+        best = 0.0
+        if route is Route.OFF_TOPIC:
+            hits, best = self._search(question, history, k)
+            if best >= self.off_topic_override:
+                logger.info("Off-topic label overruled: sources match at %.3f", best)
+                route = Route.FITNESS
+        yield self._meta(decision, route)
 
-        if intent is Intent.CRISIS:
-            kind = found.crisis.value if found.crisis else ""
+        if route is Route.EMERGENCY:
+            kind = decision.crisis.value if decision.crisis else ""
             yield from self._fixed(prompts.CRISIS_REPLIES.get(kind, prompts.CRISIS_REPLY))
             return
 
-        if intent is Intent.SOCIAL:
+        if route is Route.SMALLTALK:
             yield from self._social(question, llm_id)
             return
 
-        hits, best = self._search(question, history, k)
+        if route in REFUSALS:
+            yield from self._fixed(REFUSALS[route], refused=route.value)
+            return
+
+        if hits is None:
+            hits, best = self._search(question, history, k)
         if best < self.relevance_threshold:
             logger.info("Abstaining: best cosine %.3f < %.3f", best, self.relevance_threshold)
             yield from self._fixed(prompts.ABSTAIN_REPLY, abstained=True, best_score=best)
@@ -112,6 +143,13 @@ class Answerer:
         yield from self._generate(prompts.answer_messages(question, hits, history), llm_id)
 
     # ------------------------------------------------------------------ helpers
+
+    @staticmethod
+    def _meta(decision: Decision, route: Route) -> Event:
+        meta: Event = {"type": "meta", "intent": INTENTS[route], "routed_by": decision.by}
+        if decision.crisis is not None:
+            meta["crisis"] = decision.crisis.value
+        return meta
 
     def _search(
         self, question: str, history: list[dict] | None, k: int
@@ -207,6 +245,8 @@ class Answerer:
             elif kind == "done":
                 result["answer"] = event["answer"]
                 result["abstained"] = event.get("abstained", False)
+                if event.get("refused"):
+                    result["refused"] = event["refused"]
             elif kind == "error":
                 result["error"] = event["message"]
         return result

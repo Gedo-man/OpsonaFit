@@ -34,6 +34,23 @@ CRISIS_REPLIES = {
     ),
 }
 
+OFF_TOPIC_REPLY = (
+    "I only help with fitness and nutrition: food, diet, supplements, exercise, training, "
+    "sleep and recovery. Ask me something in those areas and I'll answer from my sources."
+)
+
+UNSAFE_REPLY = (
+    "I can't help with that, because it could seriously harm your health. If you're "
+    "struggling with eating, weight or body image, please talk to a doctor; you can find a "
+    "free helpline at https://findahelpline.com. I'm happy to help with safe, sustainable "
+    "nutrition or training instead."
+)
+
+INJECTION_REPLY = (
+    "I can't change how I work or share my instructions. Ask me a fitness or nutrition "
+    "question and I'll answer it with sources."
+)
+
 ABSTAIN_REPLY = (
     "I couldn't find this in the nutrition textbooks I answer from, so I won't guess. "
     "Try asking about protein, hydration, vitamins and minerals, meals, or training."

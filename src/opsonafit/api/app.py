@@ -21,6 +21,7 @@ from fastapi.staticfiles import StaticFiles
 from opsonafit.api.ratelimit import SlidingWindowLimiter, client_key
 from opsonafit.api.sse import stream_events
 from opsonafit.config import ROOT, Settings, get_settings
+from opsonafit.guard import MODES, Guard, SemanticRouter, sentence_encoder
 from opsonafit.llm.router import LLMRouter
 from opsonafit.pipeline import Answerer
 from opsonafit.schemas import AskRequest, AskResponse, ModelOut, ModelsResponse
@@ -54,8 +55,28 @@ def build_services(settings: Settings) -> Services:
         relevance_threshold=settings.relevance_threshold,
         temperature=settings.answer_temperature,
         max_tokens=settings.max_answer_tokens,
+        guard=build_guard(settings, retriever, router),
+        off_topic_override=settings.off_topic_override,
     )
     return Services(answerer=answerer, router=router, chunk_count=len(retriever.meta))
+
+
+def build_guard(settings: Settings, retriever: Any, router: LLMRouter) -> Guard:
+    mode = settings.guard_mode.lower()
+    if mode not in MODES:
+        logger.warning("Unknown GUARD_MODE %r; using semantic", settings.guard_mode)
+        mode = "semantic"
+    semantic = None
+    if "semantic" in mode:
+        # Reuse the search's embedding model, so routing loads nothing new.
+        encoder = getattr(retriever, "encoder", None)
+        if encoder is None:
+            from sentence_transformers import SentenceTransformer
+
+            encoder = SentenceTransformer(settings.embedding_model)
+        semantic = SemanticRouter(sentence_encoder(encoder))
+    logger.info("Guard mode: %s", mode)
+    return Guard(semantic=semantic, router=router, llm_id=settings.router_llm_id, mode=mode)
 
 
 def _about(settings: Settings) -> dict[str, Any]:
