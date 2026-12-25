@@ -44,6 +44,13 @@ def dense_score(hit: dict) -> float:
     return 0.0
 
 
+def match_kind(hit: dict) -> str:
+    """"meaning" when the passage has a cosine score, "keyword" when only BM25 found it."""
+    if "dense_score" in hit or hit.get("score_type", "dense") == "dense":
+        return "meaning"
+    return "keyword"
+
+
 def _best(hits: list[dict]) -> float:
     return max((dense_score(h) for h in hits), default=0.0)
 
@@ -93,7 +100,12 @@ class Answerer:
             return
 
         sources = [
-            {"n": n, **{f: h.get(f, "") for f in SOURCE_FIELDS}, "score": dense_score(h)}
+            {
+                "n": n,
+                **{f: h.get(f, "") for f in SOURCE_FIELDS},
+                "score": dense_score(h),
+                "match": match_kind(h),
+            }
             for n, h in enumerate(hits, start=1)
         ]
         yield {"type": "sources", "sources": sources}

@@ -8,11 +8,12 @@ interface Props {
   onModel: (id: string) => void
   onAbout: () => void
   onNew: () => void
+  onChats: () => void
   theme: 'light' | 'dark'
   onTheme: () => void
 }
 
-export function Header({ models, model, onModel, onAbout, onNew, theme, onTheme }: Props) {
+export function Header({ models, model, onModel, onAbout, onNew, onChats, theme, onTheme }: Props) {
   return (
     <header className="header">
       <button className="brand" onClick={onNew} aria-label="Start a new conversation">
@@ -42,6 +43,12 @@ export function Header({ models, model, onModel, onAbout, onNew, theme, onTheme 
         <a className="ghost website" href={GITHUB} target="_blank" rel="noreferrer">
           GitHub
         </a>
+        <button className="ghost new-chat" onClick={onNew}>
+          New chat
+        </button>
+        <button className="ghost" onClick={onChats}>
+          Chats
+        </button>
         <button className="ghost" onClick={onAbout}>
           About
         </button>

@@ -118,3 +118,9 @@ def test_new_topic_in_a_chat_keeps_its_own_search():
     a = answerer()
     a.answer("Is fiber good for runners?", history=HISTORY)
     assert a.retriever.calls[0][0] == "Is fiber good for runners?"
+
+
+def test_sources_say_how_they_were_found():
+    keyword = {**PROTEIN_HIT, "id": "c2", "score": 5.0, "score_type": "sparse"}
+    result = answerer(hits=[PROTEIN_HIT, keyword]).answer("protein for athletes?")
+    assert [s["match"] for s in result["sources"]] == ["meaning", "keyword"]

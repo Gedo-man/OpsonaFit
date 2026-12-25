@@ -33,6 +33,7 @@ class Source(BaseModel):
     license_url: str = ""
     text: str = ""
     score: float = 0.0
+    match: str = "meaning"  # "meaning" (cosine score) or "keyword" (found only by BM25)
 
 
 class AskResponse(BaseModel):

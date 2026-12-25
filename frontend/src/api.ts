@@ -10,6 +10,7 @@ export interface Source {
   license_url: string
   text: string
   score: number
+  match?: 'meaning' | 'keyword'
 }
 
 export interface ModelInfo {

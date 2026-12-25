@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { type About, type HistoryTurn, type ModelInfo, askStream, getAbout, getModels } from './api'
 import { AboutDialog } from './components/AboutDialog'
+import { ChatsDialog } from './components/ChatsDialog'
 import { Composer } from './components/Composer'
 import { EmptyState } from './components/EmptyState'
 import { Header } from './components/Header'
 import { Message, type Turn } from './components/Message'
 import { SourcesPanel } from './components/SourcesPanel'
+import { type SavedChat, deleteChat, loadChats, saveChat } from './lib/chats'
 
 type Theme = 'light' | 'dark'
 
@@ -33,6 +35,9 @@ function initialTheme(): Theme {
 
 export default function App() {
   const [turns, setTurns] = useState<Turn[]>([])
+  const [chatId, setChatId] = useState<string>(() => crypto.randomUUID())
+  const [chats, setChats] = useState<SavedChat[]>(loadChats)
+  const [chatsOpen, setChatsOpen] = useState(false)
   const [models, setModels] = useState<ModelInfo[]>([])
   const [model, setModel] = useState<string | null>(null)
   const [about, setAbout] = useState<About | null>(null)
@@ -41,7 +46,9 @@ export default function App() {
   const [theme, setTheme] = useState<Theme>(initialTheme)
   const abortRef = useRef<AbortController | null>(null)
   const turnsRef = useRef<Turn[]>([])
-  turnsRef.current = turns
+  useEffect(() => {
+    turnsRef.current = turns
+  }, [turns])
   const endRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -73,13 +80,20 @@ export default function App() {
     setTurns((all) => all.map((t) => (t.id === id ? { ...t, ...patch(t) } : t)))
 
   const ask = useCallback(
-    async (question: string) => {
+    async (question: string, replaceId?: string) => {
       abortRef.current?.abort()
       const controller = new AbortController()
       abortRef.current = controller
       const id = crypto.randomUUID()
-      const history = historyOf(turnsRef.current)
-      setTurns((all) => [...all, { id, question, answer: '', sources: [], status: 'waiting' }])
+      const fresh: Turn = { id, question, answer: '', sources: [], status: 'waiting' }
+      const current = turnsRef.current
+      const at = replaceId ? current.findIndex((t) => t.id === replaceId) : -1
+      // A retry replaces its turn in place and uses only the turns before it.
+      const history = historyOf(at >= 0 ? current.slice(0, at) : current)
+      setTurns((all) => {
+        const i = replaceId ? all.findIndex((t) => t.id === replaceId) : -1
+        return i >= 0 ? [...all.slice(0, i), fresh, ...all.slice(i + 1)] : [...all, fresh]
+      })
 
       try {
         await askStream(
@@ -117,6 +131,38 @@ export default function App() {
   )
 
   const busy = turns.some((t) => t.status === 'waiting' || t.status === 'streaming')
+
+  // Save the chat in this browser whenever an answer finishes.
+  useEffect(() => {
+    if (!busy && turns.length) saveChat(chatId, turns)
+  }, [busy, turns, chatId])
+
+  const newChat = () => {
+    abortRef.current?.abort()
+    setTurns([])
+    setPanel(null)
+    setChatId(crypto.randomUUID())
+  }
+
+  const openChat = (id: string) => {
+    const chat = loadChats().find((c) => c.id === id)
+    if (!chat) return
+    abortRef.current?.abort()
+    setTurns(chat.turns)
+    setChatId(chat.id)
+    setPanel(null)
+    setChatsOpen(false)
+  }
+
+  const removeChat = (id: string) => {
+    setChats(deleteChat(id))
+    if (id === chatId) newChat()
+  }
+
+  const retry = (turnId: string) => {
+    const turn = turnsRef.current.find((t) => t.id === turnId)
+    if (turn) ask(turn.question, turnId)
+  }
   const panelTurn = panel ? turns.find((t) => t.id === panel.turnId) : undefined
   const labelOf = (id?: string) => models.find((m) => m.id === id)?.label
 
@@ -127,10 +173,10 @@ export default function App() {
         model={model}
         onModel={setModel}
         onAbout={() => setAboutOpen(true)}
-        onNew={() => {
-          abortRef.current?.abort()
-          setTurns([])
-          setPanel(null)
+        onNew={newChat}
+        onChats={() => {
+          setChats(loadChats())
+          setChatsOpen(true)
         }}
         theme={theme}
         onTheme={toggleTheme}
@@ -138,7 +184,7 @@ export default function App() {
       <main className="main">
         <div className="thread">
           {turns.length === 0 ? (
-            <EmptyState onAsk={ask} />
+            <EmptyState onAsk={(q) => ask(q)} />
           ) : (
             turns.map((t) => (
               <Message
@@ -147,7 +193,7 @@ export default function App() {
                 modelLabel={labelOf(t.model)}
                 activeSource={panel?.turnId === t.id ? panel.n : null}
                 onCite={(turnId, n) => setPanel({ turnId, n })}
-                onRetry={ask}
+                onRetry={retry}
               />
             ))
           )}
@@ -157,7 +203,19 @@ export default function App() {
           <SourcesPanel sources={panelTurn.sources} active={panel?.n ?? null} onClose={() => setPanel(null)} />
         )}
       </main>
-      <Composer busy={busy} onSend={ask} onStop={() => abortRef.current?.abort()} />
+      <Composer busy={busy} onSend={(q) => ask(q)} onStop={() => abortRef.current?.abort()} />
+      <ChatsDialog
+        open={chatsOpen}
+        chats={chats}
+        current={chatId}
+        onOpen={openChat}
+        onDelete={removeChat}
+        onNew={() => {
+          newChat()
+          setChatsOpen(false)
+        }}
+        onClose={() => setChatsOpen(false)}
+      />
       <AboutDialog open={aboutOpen} about={about} models={models} onClose={() => setAboutOpen(false)} />
     </div>
   )
