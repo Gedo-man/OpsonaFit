@@ -8,10 +8,14 @@ interface Props {
   onOpen: (id: string) => void
   onDelete: (id: string) => void
   onNew: () => void
+  profile: string
+  remember: boolean
+  onForget: () => void
+  onRemember: (on: boolean) => void
   onClose: () => void
 }
 
-export function ChatsDialog({ open, chats, current, onOpen, onDelete, onNew, onClose }: Props) {
+export function ChatsDialog({ open, chats, current, onOpen, onDelete, onNew, profile, remember, onForget, onRemember, onClose }: Props) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     const d = ref.current
@@ -29,7 +33,23 @@ export function ChatsDialog({ open, chats, current, onOpen, onDelete, onNew, onC
             ✕
           </button>
         </div>
-        <p className="chat-note">Saved in this browser only. Nothing is stored on the server.</p>
+        <h3>What OpsonaFit remembers about you</h3>
+        <label className="remember">
+          <input type="checkbox" checked={remember} onChange={(e) => onRemember(e.target.checked)} /> Remember facts I
+          share, such as my goal, diet or allergies
+        </label>
+        {profile ? (
+          <>
+            <pre className="profile">{profile}</pre>
+            <button className="ghost chat-new" onClick={onForget}>
+              Forget all
+            </button>
+          </>
+        ) : (
+          <p className="chat-note">Nothing yet.</p>
+        )}
+        <h3>Chats</h3>
+        <p className="chat-note">Chats and memory are saved in this browser only. Nothing is stored on the server.</p>
         <button className="ghost chat-new" onClick={onNew}>
           + New chat
         </button>

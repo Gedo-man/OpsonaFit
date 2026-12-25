@@ -2,11 +2,18 @@
 
 import type { Turn } from '../components/Message'
 
+/** What the server has summarised: the summary text and how many history messages it covers. */
+export interface ChatMemory {
+  summary: string
+  folded: number
+}
+
 export interface SavedChat {
   id: string
   title: string
   updated: number
   turns: Turn[]
+  memory?: ChatMemory
 }
 
 const KEY = 'opsonafit-chats'
@@ -30,14 +37,14 @@ function write(chats: SavedChat[]) {
 }
 
 /** Save finished turns of a chat, newest chat first. Unfinished turns are left out. */
-export function saveChat(id: string, turns: Turn[]): SavedChat[] {
+export function saveChat(id: string, turns: Turn[], memory?: ChatMemory): SavedChat[] {
   const done = turns.filter((t) => t.status === 'done' || t.status === 'error')
   const others = loadChats().filter((c) => c.id !== id)
   if (!done.length) {
     write(others)
     return others
   }
-  const chat = { id, title: done[0].question.slice(0, 80), updated: Date.now(), turns: done }
+  const chat = { id, title: done[0].question.slice(0, 80), updated: Date.now(), turns: done, memory }
   const all = [chat, ...others]
   write(all)
   return all

@@ -7,7 +7,8 @@ import { EmptyState } from './components/EmptyState'
 import { Header } from './components/Header'
 import { Message, type Turn } from './components/Message'
 import { SourcesPanel } from './components/SourcesPanel'
-import { type SavedChat, deleteChat, loadChats, saveChat } from './lib/chats'
+import { type ChatMemory, type SavedChat, deleteChat, loadChats, saveChat } from './lib/chats'
+import { loadProfile, loadRemember, saveProfile, saveRemember } from './lib/profile'
 
 type Theme = 'light' | 'dark'
 
@@ -15,14 +16,14 @@ type Theme = 'light' | 'dark'
 // button is remembered. (The old 'theme' key also stored the system setting.)
 const THEME_KEY = 'theme-choice'
 
-// The server accepts at most six earlier question and answer pairs.
-const HISTORY_TURNS = 6
+// The server accepts at most 40 history messages; it keeps the newest that fit
+// its token budget and folds older ones into the chat's summary.
+const MAX_HISTORY = 40
 
-/** Earlier answered turns, oldest first, so the server can read follow-ups. */
-function historyOf(turns: Turn[]): HistoryTurn[] {
+/** Answered turns as messages, oldest first. */
+function messagesOf(turns: Turn[]): HistoryTurn[] {
   return turns
     .filter((t) => t.status === 'done' && t.answer && (t.intent === 'question' || t.intent === 'social') && !t.abstained)
-    .slice(-HISTORY_TURNS)
     .flatMap((t) => [
       { role: 'user' as const, content: t.question.slice(0, 1000) },
       { role: 'assistant' as const, content: t.answer.slice(0, 4000) },
@@ -38,6 +39,14 @@ export default function App() {
   const [chatId, setChatId] = useState<string>(() => crypto.randomUUID())
   const [chats, setChats] = useState<SavedChat[]>(loadChats)
   const [chatsOpen, setChatsOpen] = useState(false)
+  const [profile, setProfile] = useState<string>(loadProfile)
+  const [remember, setRemember] = useState<boolean>(loadRemember)
+  const memoryRef = useRef<ChatMemory>({ summary: '', folded: 0 })
+  const profileRef = useRef(profile)
+  useEffect(() => {
+    profileRef.current = profile
+    saveProfile(profile)
+  }, [profile])
   const [models, setModels] = useState<ModelInfo[]>([])
   const [model, setModel] = useState<string | null>(null)
   const [about, setAbout] = useState<About | null>(null)
@@ -89,7 +98,10 @@ export default function App() {
       const current = turnsRef.current
       const at = replaceId ? current.findIndex((t) => t.id === replaceId) : -1
       // A retry replaces its turn in place and uses only the turns before it.
-      const history = historyOf(at >= 0 ? current.slice(0, at) : current)
+      const mem = memoryRef.current
+      const history = messagesOf(at >= 0 ? current.slice(0, at) : current)
+        .slice(mem.folded)
+        .slice(-MAX_HISTORY)
       setTurns((all) => {
         const i = replaceId ? all.findIndex((t) => t.id === replaceId) : -1
         return i >= 0 ? [...all.slice(0, i), fresh, ...all.slice(i + 1)] : [...all, fresh]
@@ -97,7 +109,13 @@ export default function App() {
 
       try {
         await askStream(
-          { question, llm_id: model, history },
+          {
+            question,
+            llm_id: model,
+            history,
+            memory: { summary: mem.summary, profile: remember ? profileRef.current : '' },
+            remember,
+          },
           (e) => {
             switch (e.type) {
               case 'meta':
@@ -111,6 +129,10 @@ export default function App() {
                 return update(id, (t) => ({ answer: t.answer + e.text, status: 'streaming' }))
               case 'done':
                 return update(id, () => ({ answer: e.answer, abstained: e.abstained, status: 'done' }))
+              case 'memory':
+                memoryRef.current = { summary: e.summary, folded: mem.folded + e.folded }
+                if (remember) setProfile(e.profile)
+                return
               case 'error':
                 return update(id, () => ({ status: 'error', error: e.message }))
             }
@@ -127,14 +149,14 @@ export default function App() {
         update(id, (t) => (t.status === 'waiting' || t.status === 'streaming' ? { status: 'done' } : {}))
       }
     },
-    [model],
+    [model, remember],
   )
 
   const busy = turns.some((t) => t.status === 'waiting' || t.status === 'streaming')
 
   // Save the chat in this browser whenever an answer finishes.
   useEffect(() => {
-    if (!busy && turns.length) saveChat(chatId, turns)
+    if (!busy && turns.length) saveChat(chatId, turns, memoryRef.current)
   }, [busy, turns, chatId])
 
   const newChat = () => {
@@ -142,6 +164,7 @@ export default function App() {
     setTurns([])
     setPanel(null)
     setChatId(crypto.randomUUID())
+    memoryRef.current = { summary: '', folded: 0 }
   }
 
   const openChat = (id: string) => {
@@ -150,6 +173,7 @@ export default function App() {
     abortRef.current?.abort()
     setTurns(chat.turns)
     setChatId(chat.id)
+    memoryRef.current = chat.memory ?? { summary: '', folded: 0 }
     setPanel(null)
     setChatsOpen(false)
   }
@@ -213,6 +237,13 @@ export default function App() {
         onNew={() => {
           newChat()
           setChatsOpen(false)
+        }}
+        profile={profile}
+        remember={remember}
+        onForget={() => setProfile('')}
+        onRemember={(on) => {
+          setRemember(on)
+          saveRemember(on)
         }}
         onClose={() => setChatsOpen(false)}
       />

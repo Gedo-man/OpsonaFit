@@ -39,6 +39,7 @@ export type StreamEvent =
   | { type: 'model'; id: string }
   | { type: 'token'; text: string }
   | { type: 'done'; answer: string; abstained: boolean }
+  | { type: 'memory'; summary: string; profile: string; folded: number }
   | { type: 'error'; message: string }
 
 export async function getModels(): Promise<{ models: ModelInfo[]; default: string | null }> {
@@ -60,7 +61,13 @@ export interface HistoryTurn {
 
 /** POST a question and call `onEvent` for every Server-Sent Event as it arrives. */
 export async function askStream(
-  body: { question: string; llm_id?: string | null; history?: HistoryTurn[] },
+  body: {
+    question: string
+    llm_id?: string | null
+    history?: HistoryTurn[]
+    memory?: { summary: string; profile: string }
+    remember?: boolean
+  },
   onEvent: (e: StreamEvent) => void,
   signal?: AbortSignal,
 ): Promise<void> {
