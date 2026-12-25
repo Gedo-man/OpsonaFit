@@ -1,8 +1,8 @@
 # OpsonaFit
 
-A web application that answers nutrition questions from an open textbook and shows the passages it used. When the textbook has nothing close to the question, it says so.
+A web application that answers fitness and nutrition questions from two open textbooks and shows the passages it used. When the textbooks have nothing close to the question, it says so. Questions outside fitness and nutrition, unsafe requests and attempts to change its instructions are declined.
 
-The default model is Qwen3 1.7B, which runs on a CPU without a paid service. Larger hosted models (Groq, Gemini, Hugging Face) appear in the model list when the server has a key for them.
+The default model is Qwen3 1.7B, which runs on a CPU without a paid service. Nothing depends on that model: any OpenAI-compatible model can answer, route and summarise. Larger hosted models (Groq, Gemini, Hugging Face) appear in the model list when the server has a key for them.
 
 ![Answer with sources panel](docs/media/answer-light.png)
 
@@ -12,37 +12,49 @@ The default model is Qwen3 1.7B, which runs on a CPU without a paid service. Lar
 
 ## Results
 
-From the [technical report](paper/report.md). Each number comes from a script in `experiments/` and is saved in `results/`.
+Each number comes from a script in `experiments/` and is saved in `results/`.
 
-| Search set-up (49 questions, top 4 passages) | Finds the answer | Ranked first |
+| Search set-up (96 questions, 2,186 passages, top 4) | Finds the answer | Ranked first |
 |---|---|---|
-| Embeddings only | 79.6% (95% CI 67–90%) | 53% |
-| Embeddings + keywords (BM25) | 91.8% (84–98%) | 61% |
-| **+ re-ranking (deployed)** | **93.9% (86–100%)** | **69%** |
+| Embeddings only | 80.2% (95% CI 72–88%) | 40% |
+| Embeddings + keywords (BM25) | 89.6% (83–96%) | 60% |
+| **+ re-ranking (deployed)** | **93.8% (89–98%)** | **75%** |
 
-| Full answers with Qwen3 1.7B on a CPU | Result |
+| Full answers, Qwen3 1.7B on 2 CPU threads (like the free Space) | Result |
 |---|---|
-| Questions answered, with at least one retrieved source cited | 49 / 49 |
-| Answers containing at least half of the reference answer's key words | 42 / 49 |
-| Off-topic questions correctly refused | 10 / 10 |
-| Median time to answer (laptop CPU) | 2.8 s |
+| Questions answered | 96 / 96 |
+| Answers citing at least one retrieved source | 82 / 96 |
+| Answers containing at least half of the reference answer's key words | 77 / 96 |
+| Cited sentences whose key words appear in the cited passage | 78% |
+| Off-topic questions declined | 9 / 10 (the tenth got a small-talk reply that points back to fitness) |
+| Median time to answer / to first word | 29.6 s / 14.6 s |
 
-Limits: all test questions come from 5 of the 34 chapters, and one author wrote them ([datasheet](data/DATASHEET.md)).
+The earlier figure of 2.8 s was most likely measured with a GPU.
+
+| Guardrail router (`experiments/router.py`) | Test set (45) | Held-out set (38) | Median time |
+|---|---|---|---|
+| **Meaning only (deployed)** | **100%** | **97.4%** | 3–12 ms |
+| Meaning, model asked when unsure | 93.3% | 89.5% | 12 ms |
+| Model only (Qwen3 1.7B) | 80.0% | 63.2% | 0.6 s |
+
+No mode refused a fitness question. Limits: the test questions for the second book and for most chapters were picked by a script and are not yet reviewed by a person ([datasheet](data/DATASHEET.md)); the router test sets are small.
 
 ## How it works
 
 ```
-question ─► safety check ─► hybrid search ─► relevance gate ─► small LLM ─► streamed answer + [n] citations
-            (crisis,        (embeddings +    (refuse if best     (llama.cpp,
-             greetings)      BM25, fused,     cosine < 0.4)       Qwen3 1.7B)
-                             re-ranked)
+message ─► guardrails ─► hybrid search ─► relevance gate ─► LLM + memory ─► streamed answer + [n] citations
+           (emergency,    (embeddings +    (refuse if best    (any OpenAI-      then: summary and
+            off-topic,     BM25, fused,     cosine < 0.4)      compatible)       profile updated
+            unsafe,        re-ranked)
+            injection)
 ```
 
-1. **Safety check** (`src/opsonafit/safety.py`). Messages that match fixed emergency patterns (self-harm, overdose, heart attack and similar) get a fixed message that says to call for help, and nothing is generated. Other wording is missed. Greetings get a short reply without searching.
-2. **Search** (`src/opsonafit/retrieval/`). The textbook's 34 chapters are cut into 678 passages of whole sentences (`src/opsonafit/corpus.py`). Each question is matched by meaning (all-MiniLM-L6-v2 embeddings in a FAISS index) and by keywords (BM25). The two rankings are merged with reciprocal rank fusion, and a small cross-encoder re-ranks the top few.
-3. **Relevance gate** (`src/opsonafit/pipeline.py`). If even the best passage is not similar enough, the assistant refuses. Only the embedding similarity counts here, so one shared keyword cannot let an off-topic question through.
-4. **Answer** (`src/opsonafit/llm/`). The passages are numbered and given to the model with instructions to answer only from them and cite them as `[n]`. No later step checks each sentence against its passage. Every provider (llama.cpp, Ollama, Groq, Gemini, Hugging Face) speaks the same OpenAI-compatible API, so one small client handles them all.
-5. **Streaming** (`src/opsonafit/api/`). Sources are sent first, then the answer token by token over Server-Sent Events, with keep-alive comments so proxies don't drop slow CPU generations.
+1. **Guardrails** (`src/opsonafit/safety.py`, `guard.py`). Fixed patterns catch emergencies (self-harm, allergic reactions, purging, very low calorie intake, chest pain and similar) and get a help message with the right number; nothing is generated. Prompt-injection patterns are declined. Every other message is routed by meaning: its embedding is compared with labelled example messages (`route_examples.py`) for fitness, small talk, off-topic and unsafe. If the router says off-topic but the textbooks hold a close passage, the passage wins. `GUARD_MODE` can also ask a model, but the measurements above favour meaning only.
+2. **Search** (`src/opsonafit/retrieval/`). Both books are cut into 2,186 passages of whole sentences (`src/opsonafit/corpus.py`). Each question is matched by meaning (all-MiniLM-L6-v2 in a FAISS index) and by keywords (BM25), merged with reciprocal rank fusion, and re-ranked by a small cross-encoder. A follow-up such as "what about for women?" is also searched together with the previous question.
+3. **Relevance gate** (`src/opsonafit/pipeline.py`). If even the best passage is not similar enough, the assistant refuses. Only embedding similarity counts, so one shared keyword cannot let an off-topic question through.
+4. **Answer** (`src/opsonafit/prompts.py`, `llm/`). The system prompt sets the scope, grounding, citation, safety and formatting rules (Markdown tables, LaTeX). The passages are numbered and the model must cite them as `[n]`. `experiments/answer_quality.py` checks that each cited sentence shares its key words with the passage it cites.
+5. **Memory** (`src/opsonafit/memory.py`). Recent turns are sent as they are, up to a token budget. Older turns are folded into a running summary, and facts the user states about themselves (goal, diet, allergies) are kept in a short profile. Both are added to the system prompt as data, not instructions. They are updated after the answer, stored only in the browser, and can be switched off or forgotten in the app.
+6. **Streaming** (`src/opsonafit/api/`). Sources are sent first, then the answer token by token over Server-Sent Events, then the updated memory.
 
 The web app (`frontend/`, React + TypeScript + Vite) turns each `[n]` into a button that opens that passage, with its chapter, link and license, in the sources panel.
 
@@ -103,14 +115,15 @@ When CI passes on `main`, `.github/workflows/deploy-space.yml` uploads the app t
 ```bash
 python experiments/retrieval.py         # Table 1: search ablation   -> results/retrieval.json
 python experiments/answer_quality.py    # Table 2: full answers      -> results/answer_quality.json
-pytest                                  # 45 tests
+python experiments/router.py --set data/eval/routes_holdout.jsonl   # guardrails (prints; results/router.json holds all modes)
+pytest                                  # 96 tests
 ```
 
 ## Project layout
 
 ```
 src/opsonafit/      the system: corpus, safety, retrieval, model clients, pipeline, API
-data/          textbook snapshot, test questions, datasheet
+data/          textbook snapshots, test questions, datasheet
 experiments/   one script per experiment
 results/       the numbers those scripts produced
 paper/         technical report
@@ -122,6 +135,6 @@ site/          project website (GitHub Pages)
 
 ## Data and license
 
-Answers come from *Nutrition: Science and Everyday Application* ([Open Washington Pressbooks](https://openwa.pressbooks.pub/nutritionscience2e0630/)), licensed CC BY-NC 4.0. See the [datasheet](data/DATASHEET.md) for how the snapshot was made. The code is MIT licensed. To cite this work, see [`CITATION.cff`](CITATION.cff).
+Answers come from *Nutrition: Science and Everyday Application* ([Open Washington Pressbooks](https://openwa.pressbooks.pub/nutritionscience2e0630/)), licensed CC BY-NC 4.0, and *Human Nutrition: 2020 Edition* ([University of Hawai‘i](https://pressbooks.oer.hawaii.edu/humannutrition2/)), CC BY-NC-SA 4.0 with some sections CC BY 4.0. See the [datasheet](data/DATASHEET.md) for how the snapshots were made. The code is MIT licensed. To cite this work, see [`CITATION.cff`](CITATION.cff).
 
 OpsonaFit gives general education. It is not medical advice and is not for diagnosis, treatment or emergencies.

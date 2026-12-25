@@ -42,8 +42,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--out",
         type=lambda v: Path(v) if v else None,
-        default=ROOT / "results" / "router.json",
-        help="Where to write the result; empty to skip writing",
+        default=None,
+        help="Where to write the result (default: print only)",
     )
     args = parser.parse_args(argv)
 

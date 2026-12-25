@@ -76,7 +76,7 @@ def timed_run(answerer, question: str, llm_id: str | None) -> dict:
             result["sources"] = event["sources"]
         elif kind == "done":
             result["answer"] = event["answer"]
-            result["abstained"] = event["abstained"]
+            result["abstained"] = event["abstained"] or bool(event.get("refused"))
         elif kind == "error":
             result["error"] = event["message"]
     result["seconds"] = time.perf_counter() - start

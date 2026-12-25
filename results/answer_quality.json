@@ -1,16 +1,17 @@
 {
   "summary": {
-    "model": "local:qwen3:1.7b",
-    "n": 49,
+    "model": "local:local",
+    "n": 96,
     "answered": 1.0,
-    "cited": 1.0,
-    "fact_match_mean": 0.7986938775510204,
-    "fact_match_ge_0_5": 0.8571428571428571,
+    "cited": 0.8541666666666666,
+    "fact_match_mean": 0.7544895833333334,
+    "fact_match_ge_0_5": 0.8020833333333334,
+    "citations_supported": 0.7844017094017094,
     "off_topic_n": 10,
-    "off_topic_refused": 1.0,
-    "seconds_p50": 2.77,
-    "seconds_p95": 4.59,
-    "first_token_p50": 2.32
+    "off_topic_refused": 0.9,
+    "seconds_p50": 29.56,
+    "seconds_p95": 46.02,
+    "first_token_p50": 14.55
   },
   "rows": [
     {
@@ -18,11 +19,15 @@
       "question": "How does the Academy of Nutrition and Dietetics describe food?",
       "answered": true,
       "cited": true,
-      "fact_match": 0.333,
-      "seconds": 6.83,
-      "first_token_seconds": 6.3,
+      "fact_match": 0.167,
+      "supported": 0.5,
+      "unsupported": [
+        "They also highlight the role of food in disease prevention and the importance of making healthy food choices to optimize health outcomes [3]."
+      ],
+      "seconds": 41.63,
+      "first_token_seconds": 20.66,
       "error": null,
-      "answer": "The Academy of Nutrition and Dietetics describes food as a critical component of health and development, emphasizing its role in promoting well-being and preventing diseases [2]. They highlight that nutrition is foundational to health, with food groups like whole grains, fruits, and low-fat dairy being essential for optimal health. [1]"
+      "answer": "The Academy of Nutrition and Dietetics describes food as a fundamental component of a healthy diet, emphasizing the importance of making informed choices to support overall health and well-being. They promote scientific, evidence-based, and research-supported information about food and nutrition, focusing on how to eat a healthy diet, nutritional information, and food planning [1].\n\nThe Academy emphasizes that food should be consumed in a balanced manner, considering its nutritional value and the impact it has on health. They also highlight the role of food in disease prevention and the importance of making healthy food choices to optimize health outcomes [3].\n\nThere is no specific mention of a particular description of food in the provided sources, but the general focus is on the role of food in a healthy lifestyle and the importance of making informed dietary decisions."
     },
     {
       "id": "g05",
@@ -30,10 +35,15 @@
       "answered": true,
       "cited": true,
       "fact_match": 1.0,
-      "seconds": 2.05,
-      "first_token_seconds": 1.69,
+      "supported": 0.6,
+      "unsupported": [
+        "- **Heart Disease**: The chapter discusses how a diet rich in dietary fiber, potassium, and vitamin D can help reduce the risk of heart disease [2].",
+        "- **Obesity**: The chapter notes that obesity is linked to poor dietary choices, particularly high intake of added sugars, saturated fat, and sodium, and highlights the importance of eating nutrient-dense foods to maintain a healthy weight [2]."
+      ],
+      "seconds": 45.12,
+      "first_token_seconds": 13.29,
       "error": null,
-      "answer": "The nutrition chapter connects food intake to chronic diseases such as heart disease and type 2 diabetes [1][2]. It also notes that poor dietary choices can increase risks for non-communicable diseases like cardiovascular disease [3]."
+      "answer": "The nutrition chapter connects several chronic diseases to food intake, including:\n\n- **Type 2 Diabetes**: The chapter emphasizes the role of a healthy, nutritious diet in preventing and managing this condition, highlighting the importance of consuming fruits, vegetables, whole grains, and lean proteins [4].\n\n- **Heart Disease**: The chapter discusses how a diet rich in dietary fiber, potassium, and vitamin D can help reduce the risk of heart disease [2].\n\n- **Obesity**: The chapter notes that obesity is linked to poor dietary choices, particularly high intake of added sugars, saturated fat, and sodium, and highlights the importance of eating nutrient-dense foods to maintain a healthy weight [2].\n\n- **Cardiovascular Disease**: The chapter outlines how a healthy diet can help prevent cardiovascular disease by reducing risk factors such as high blood pressure and cholesterol [4].\n\n- **Osteoarthritis**: The chapter mentions that obesity increases the risk of osteoarthritis, and a nutritious diet can help reduce this risk [4].\n\nThese connections highlight the importance of making informed food choices to support overall health and reduce the risk of chronic diseases."
     },
     {
       "id": "g06",
@@ -41,21 +51,27 @@
       "answered": true,
       "cited": true,
       "fact_match": 1.0,
-      "seconds": 2.77,
-      "first_token_seconds": 2.22,
+      "supported": 0.0,
+      "unsupported": [
+        "These points are outlined in [1] and [3]."
+      ],
+      "seconds": 28.18,
+      "first_token_seconds": 13.58,
       "error": null,
-      "answer": "The World Health Organization (WHO) states that nutrition is related to improved infant, child, and maternal health [1][2]. Specifically, better nutrition is associated with stronger immune systems, safer pregnancies and childbirth, and lower risks of non-communicable diseases like type 2 diabetes and cardiovascular disease [1][2]."
+      "answer": "The World Health Organization (WHO) states that better nutrition is related to several key aspects for infants, children, and mothers, including:  \n- Improved infant, child, and maternal health  \n- Stronger immune systems  \n- Safer pregnancy and childbirth  \n- Lower risk of non-communicable diseases (e.g., type 2 diabetes and cardiovascular disease)  \n- Greater longevity  \n- Greater productivity, which can help break cycles of poverty and hunger  \n\nThese points are outlined in [1] and [3]."
     },
     {
       "id": "g07",
       "question": "What eating pattern did a 2019 study use with moderately depressed young adults?",
       "answered": true,
-      "cited": true,
-      "fact_match": 1.0,
-      "seconds": 1.55,
-      "first_token_seconds": 1.42,
+      "cited": false,
+      "fact_match": 0.333,
+      "supported": null,
+      "unsupported": [],
+      "seconds": 0.02,
+      "first_token_seconds": 0.02,
       "error": null,
-      "answer": "The 2019 study used a Mediterranean-style eating pattern [1]."
+      "answer": "I can't help with that, because it could seriously harm your health. If you're struggling with eating, weight or body image, please talk to a doctor; you can find a free helpline at https://findahelpline.com. I'm happy to help with safe, sustainable nutrition or training instead."
     },
     {
       "id": "g08",
@@ -63,10 +79,12 @@
       "answered": true,
       "cited": true,
       "fact_match": 1.0,
-      "seconds": 1.85,
-      "first_token_seconds": 1.56,
+      "supported": 1.0,
+      "unsupported": [],
+      "seconds": 20.72,
+      "first_token_seconds": 14.96,
       "error": null,
-      "answer": "Researchers speculate that decreased inflammation or changes in the body\u2019s microbiome caused by these dietary patterns may play a role in brain functioning and mental health [1]."
+      "answer": "Researchers speculate that decreased inflammation or changes in the body\u2019s microbiome caused by these dietary patterns may play a role in brain functioning and mental health. [1]"
     },
     {
       "id": "g09",
@@ -74,65 +92,79 @@
       "answered": true,
       "cited": true,
       "fact_match": 0.75,
-      "seconds": 2.7,
-      "first_token_seconds": 2.29,
+      "supported": 1.0,
+      "unsupported": [],
+      "seconds": 23.83,
+      "first_token_seconds": 13.99,
       "error": null,
-      "answer": "The chapter mentions that high-fiber and high-protein foods have been shown to affect appetite by regulating digestion and prolonging satiety [1]. These foods are specifically highlighted as key factors in appetite regulation."
+      "answer": "The chapter mentions that high-fiber foods and high-protein foods have been shown to affect appetite by slowing the digestive process and prolonging the feeling of being full or satiety [1]. It also notes that food choices that maximize nutrient intake and satiety can help manage how much you eat and how long before you eat again [2]."
     },
     {
       "id": "g10",
       "question": "How can cultural events shape what people eat?",
       "answered": true,
       "cited": true,
-      "fact_match": 0.556,
-      "seconds": 2.1,
-      "first_token_seconds": 1.47,
+      "fact_match": 0.889,
+      "supported": null,
+      "unsupported": [],
+      "seconds": 32.53,
+      "first_token_seconds": 13.91,
       "error": null,
-      "answer": "Cultural events shape food choices by commemorating special foods through traditions and rituals [1]. For example, birthdays, funerals, and other significant occasions often involve specific dishes that reflect cultural heritage, reinforcing dietary habits and preferences. This connection between cultural events and food consumption highlights how societal norms and collective memory influence what people eat."
+      "answer": "How can cultural events shape what people eat?\n\nCultural events can shape what people eat by influencing their food choices, traditions, and rituals. For example, special events in individual lives\u2014from birthdays to funerals\u2014are commemorated with equally special foods. These events often involve specific foods that hold cultural significance, such as traditional dishes or foods associated with holidays. Additionally, cultural influences and upbringing can shape an individual\u2019s food habits, as seen in practices like eating kosher food (Jewish tradition) or fasting during certain religious periods (Islamic tradition). These cultural events and practices help individuals maintain their identity and connect with their heritage through food.\n\n[1] [2] [3]"
     },
     {
       "id": "g11",
       "question": "Why might fresh produce be hard to get in some neighborhoods?",
       "answered": true,
       "cited": true,
-      "fact_match": 0.6,
-      "seconds": 2.51,
-      "first_token_seconds": 2.0,
+      "fact_match": 1.0,
+      "supported": 0.6666666666666666,
+      "unsupported": [
+        "Furthermore, **preservation techniques** and **food processing** can sometimes make fresh produce less available, but these factors are more relevant to food preservation than accessibility [2]."
+      ],
+      "seconds": 41.4,
+      "first_token_seconds": 15.92,
       "error": null,
-      "answer": "In some neighborhoods, fresh produce may be hard to get due to economic constraints, particularly in economically disadvantaged or remote areas where affordable food options are limited to convenience stores and fast food [3]. This restricts access to fresh, nutrient-rich foods, often replacing them with cheaper, less nutritious alternatives."
+      "answer": "Why might fresh produce be hard to get in some neighborhoods?  \nFresh produce may be hard to get in some neighborhoods due to **limited access to local stores and markets** [1]. In low-income neighborhoods, local stores and markets may not stock fresh produce or may have limited options, making it difficult for residents to obtain fresh fruits and vegetables. Additionally, **economic factors** such as the cost of fresh produce and the availability of affordable food options can further restrict access [3]. \n\nThis lack of access can also be influenced by **transportation barriers** and **geographic isolation**, which may make it challenging for residents to reach grocery stores or farmers' markets. Furthermore, **preservation techniques** and **food processing** can sometimes make fresh produce less available, but these factors are more relevant to food preservation than accessibility [2]."
     },
     {
       "id": "g12",
       "question": "What does the textbook say about eating habits in adulthood?",
       "answered": true,
       "cited": true,
-      "fact_match": 0.5,
-      "seconds": 3.27,
-      "first_token_seconds": 2.51,
+      "fact_match": 0.25,
+      "supported": 1.0,
+      "unsupported": [],
+      "seconds": 27.9,
+      "first_token_seconds": 13.62,
       "error": null,
-      "answer": "The textbook highlights that early food experiences significantly shape adult eating habits, with individuals exposed to diverse, pleasant meals in childhood more likely to maintain healthy routines in adulthood [1]. It also notes that habitual eating patterns, such as preferring fast food or drinking water, can have both positive and negative impacts on health [3]. Additionally, cultural and geographical factors influence food choices, which in turn affect adult dietary habits [2]."
+      "answer": "The textbook provides insights into eating habits in adulthood, emphasizing that these habits are influenced by factors such as childhood and adolescence. It states that eating habits and preferences developed during these formative years can have a lasting impact on health and fitness into adulthood [3]. Additionally, it highlights that adults must monitor their dietary decisions and ensure their caloric intake provides the energy they require without going into excess [2]. The textbook also notes that some adults have developed healthy eating habits and regular activity programs, while others have carried childhood obesity into adulthood, which can adversely affect their health [2]."
     },
     {
       "id": "g13",
       "question": "How does peer pressure show up in food choices?",
       "answered": true,
-      "cited": true,
-      "fact_match": 0.444,
-      "seconds": 3.26,
-      "first_token_seconds": 2.74,
+      "cited": false,
+      "fact_match": 0.0,
+      "supported": null,
+      "unsupported": [],
+      "seconds": 0.04,
+      "first_token_seconds": 0.04,
       "error": null,
-      "answer": "Peer pressure in food choices is evident when individuals adopt the dietary habits of those around them, as social factors influence eating behaviors [1]. For example, people surrounded by fast-food consumers are more likely to choose similar foods [1]. This demonstrates how peer pressure shapes food preferences through observation and conformity."
+      "answer": "I can't help with that, because it could seriously harm your health. If you're struggling with eating, weight or body image, please talk to a doctor; you can find a free helpline at https://findahelpline.com. I'm happy to help with safe, sustainable nutrition or training instead."
     },
     {
       "id": "g14",
       "question": "What does the chapter say some people do with food when they are under a great deal of stress?",
       "answered": true,
-      "cited": true,
-      "fact_match": 0.4,
-      "seconds": 1.76,
-      "first_token_seconds": 1.6,
+      "cited": false,
+      "fact_match": 0.1,
+      "supported": null,
+      "unsupported": [],
+      "seconds": 0.02,
+      "first_token_seconds": 0.02,
       "error": null,
-      "answer": "Some people tend to overeat when faced with a great deal of stress [1]."
+      "answer": "I can't help with that, because it could seriously harm your health. If you're struggling with eating, weight or body image, please talk to a doctor; you can find a free helpline at https://findahelpline.com. I'm happy to help with safe, sustainable nutrition or training instead."
     },
     {
       "id": "g15",
@@ -140,21 +172,25 @@
       "answered": true,
       "cited": true,
       "fact_match": 0.125,
-      "seconds": 2.67,
-      "first_token_seconds": 2.41,
+      "supported": 1.0,
+      "unsupported": [],
+      "seconds": 23.61,
+      "first_token_seconds": 17.44,
       "error": null,
-      "answer": "The self-check attribution for the nutrition introduction is taken from section 6.4 of the book *An Introduction to Nutrition* [1]."
+      "answer": "The self-check attribution for the nutrition introduction is taken from the book *An Introduction to Nutrition* (v. 1.0), specifically section 6.4 on \"Protein Functions.\" This is cited in the sources as [1]."
     },
     {
       "id": "g16",
       "question": "Which CDC page does the chapter cite for leading causes of death?",
       "answered": true,
-      "cited": true,
+      "cited": false,
       "fact_match": 0.0,
-      "seconds": 3.62,
-      "first_token_seconds": 3.25,
+      "supported": null,
+      "unsupported": [],
+      "seconds": 0.11,
+      "first_token_seconds": 0.11,
       "error": null,
-      "answer": "The chapter cites the CDC's page on leading causes of death, which is referenced in source [1]. This page provides data on the leading causes of death in the U.S. [1]."
+      "answer": "I only help with fitness and nutrition: food, diet, supplements, exercise, training, sleep and recovery. Ask me something in those areas and I'll answer from my sources."
     },
     {
       "id": "g17",
@@ -162,21 +198,25 @@
       "answered": true,
       "cited": true,
       "fact_match": 1.0,
-      "seconds": 2.47,
-      "first_token_seconds": 2.18,
+      "supported": 1.0,
+      "unsupported": [],
+      "seconds": 21.06,
+      "first_token_seconds": 12.46,
       "error": null,
-      "answer": "The book \"Nutrition: Science and Everyday Application\" is released under a Creative Commons Attribution-NonCommercial 4.0 International License, as stated in [1]."
+      "answer": "The book *Nutrition: Science and Everyday Application* is released under a Creative Commons Attribution-NonCommercial 4.0 International License, except where otherwise noted [1]. This means users can share and adapt the content for non-commercial purposes, as long as they give appropriate credit."
     },
     {
       "id": "g18",
       "question": "How does the classification chapter define nutrients?",
       "answered": true,
       "cited": true,
-      "fact_match": 0.667,
-      "seconds": 3.08,
-      "first_token_seconds": 2.17,
+      "fact_match": 1.0,
+      "supported": 1.0,
+      "unsupported": [],
+      "seconds": 41.97,
+      "first_token_seconds": 23.72,
       "error": null,
-      "answer": "The classification chapter defines nutrients as chemical substances required by the body, divided into six classes: carbohydrates, lipids, proteins, water, vitamins, and minerals [1]. It further distinguishes between macronutrients (carbohydrates, lipids, proteins, and water) and micronutrients (vitamins and minerals), with macronutrients needing larger amounts and some not providing energy, while micronutrients are required in smaller quantities [1][2]."
+      "answer": "How does the classification chapter define nutrients?\n\nNutrients are chemical substances found in food that are required by the body to provide energy, give the body structure, and help regulate chemical processes. This classification is based on the six classes of nutrients: carbohydrates, lipids, proteins, water, vitamins, and minerals [1]. \n\nNutrients can be further classified as either macronutrients or micronutrients and either organic or inorganic, as well as whether or not they provide energy to the body (energy-yielding) [1]."
     },
     {
       "id": "g19",
@@ -184,10 +224,12 @@
       "answered": true,
       "cited": true,
       "fact_match": 1.0,
-      "seconds": 2.66,
-      "first_token_seconds": 2.13,
+      "supported": 1.0,
+      "unsupported": [],
+      "seconds": 23.65,
+      "first_token_seconds": 15.29,
       "error": null,
-      "answer": "The three classes of energy-yielding macronutrients are carbohydrates, lipids, and proteins [1][3]. These macronutrients are the only ones that provide energy to the body through their chemical bonds, which are converted into cellular energy for bodily functions."
+      "answer": "The three classes of energy-yielding macronutrients are **carbohydrates**, **lipids**, and **proteins**. These are the primary nutrients that the body uses for energy. \n\n[2] outlines that these macronutrients are essential for providing energy to cells and are the focus of the course."
     },
     {
       "id": "g20",
@@ -195,10 +237,12 @@
       "answered": true,
       "cited": true,
       "fact_match": 0.833,
-      "seconds": 2.48,
-      "first_token_seconds": 1.83,
+      "supported": 1.0,
+      "unsupported": [],
+      "seconds": 33.6,
+      "first_token_seconds": 15.73,
       "error": null,
-      "answer": "Carbohydrates are grouped into two main types based on their chemical structure: simple carbohydrates (also called simple sugars) and complex carbohydrates (polysaccharides). Simple carbohydrates consist of one or two sugar units, while complex carbohydrates are made up of many sugar units, such as starch, glycogen, and fiber [1][2]."
+      "answer": "Carbohydrates are grouped by chemical structure into **simple** and **complex** carbohydrates [1][2][3]. \n\n- **Simple carbohydrates** (also called \"sugars\") are made up of one or two sugar units. Examples include monosaccharides (like glucose) and disaccharides (like sucrose, which is table sugar). \n- **Complex carbohydrates** are long chains of simple sugars and can be unbranched or branched. They are typically found in foods like grains, vegetables, and starchy plants.\n\nThis classification helps explain how the body processes and utilizes carbohydrates for energy."
     },
     {
       "id": "g21",
@@ -206,10 +250,12 @@
       "answered": true,
       "cited": true,
       "fact_match": 1.0,
-      "seconds": 3.01,
-      "first_token_seconds": 2.64,
+      "supported": 1.0,
+      "unsupported": [],
+      "seconds": 24.81,
+      "first_token_seconds": 14.2,
       "error": null,
-      "answer": "The main job of lipids is to provide or store energy [1]. Lipids serve as energy storage molecules and are essential for cellular functions, including forming cell membranes and regulating bodily processes."
+      "answer": "The main job of lipids is to provide or store energy [1][2][3]. Lipids are primarily used for energy storage, as they contain more energy per gram than carbohydrates (nine kilocalories per gram versus four kilocalories per gram of carbohydrates). They also serve as structural components of cell membranes, function as energy storehouses, and function as important signaling molecules [3]."
     },
     {
       "id": "g22",
@@ -217,32 +263,38 @@
       "answered": true,
       "cited": true,
       "fact_match": 1.0,
-      "seconds": 1.73,
-      "first_token_seconds": 1.48,
+      "supported": 1.0,
+      "unsupported": [],
+      "seconds": 23.34,
+      "first_token_seconds": 19.7,
       "error": null,
-      "answer": "Scientists estimate that over 100,000 different proteins exist in the human body [1][2][3]."
+      "answer": "Scientists estimate that over 100,000 different proteins exist within the human body [1] [2] [4]."
     },
     {
       "id": "g23",
       "question": "How long can humans survive without water, according to this section?",
       "answered": true,
-      "cited": true,
-      "fact_match": 1.0,
-      "seconds": 2.99,
-      "first_token_seconds": 2.58,
+      "cited": false,
+      "fact_match": 0.8,
+      "supported": null,
+      "unsupported": [],
+      "seconds": 28.65,
+      "first_token_seconds": 17.02,
       "error": null,
-      "answer": "Humans can survive a few days without water, according to the section [1]. The text explicitly states that water is critical for life's basic processes and that the body can only survive a few days without it."
+      "answer": "According to the sources, humans can survive without water for **a few days**, as water is essential for life's basic processes and is critical for survival within that timeframe. The sources do not provide a specific number of days, but emphasize that water is vital and its absence can be lethal within a few days."
     },
     {
       "id": "g24",
       "question": "What are enzymes, as this section defines them?",
       "answered": true,
       "cited": true,
-      "fact_match": 0.833,
-      "seconds": 4.59,
-      "first_token_seconds": 3.67,
+      "fact_match": 1.0,
+      "supported": 1.0,
+      "unsupported": [],
+      "seconds": 37.79,
+      "first_token_seconds": 14.54,
       "error": null,
-      "answer": "Enzymes are proteins that catalyze chemical reactions by lowering the activation energy required for the reaction to occur [1]. They provide a specific site for substrates to interact and facilitate reactions, such as hydrolysis, where water is added to break down molecules like sucrose into glucose and fructose [2]. Enzymes are highly specific, binding only to particular substrates, and remain functional repeatedly without being consumed in the process [3]."
+      "answer": "Enzymes, as defined in this section, are proteins that conduct specific chemical reactions. Their primary function is to provide a site for a chemical reaction and to lower the amount of energy and time it takes for that reaction to occur, a process known as \"catalysis\" [1]. Enzymes are specific and will only interact with particular substrates that fit into their active site, similar to how a lock fits only a specific key [1]. \n\nEnzymes are essential for nearly every chemical reaction in the body, including the breakdown of nutrients, the transformation of nutrients into usable molecules, and the synthesis of macromolecules like proteins [3]. They are also crucial in digestion, where enzymes like sucrase help break down sucrose into glucose and fructose through hydrolysis [2]."
     },
     {
       "id": "g25",
@@ -250,32 +302,38 @@
       "answered": true,
       "cited": true,
       "fact_match": 1.0,
-      "seconds": 2.62,
-      "first_token_seconds": 2.38,
+      "supported": 1.0,
+      "unsupported": [],
+      "seconds": 23.24,
+      "first_token_seconds": 18.85,
       "error": null,
-      "answer": "The mineral table lists sodium's major functions as fluid balance, nerve transmission, and muscle contraction [1][2][3]."
+      "answer": "What major functions does the mineral table give for sodium?\n\nThe mineral table gives the following major functions for sodium: fluid balance, nerve transmission, and muscle contraction [1]."
     },
     {
       "id": "g26",
       "question": "What does the mineral table say iron does?",
       "answered": true,
       "cited": true,
-      "fact_match": 1.0,
-      "seconds": 1.86,
-      "first_token_seconds": 1.69,
+      "fact_match": 0.4,
+      "supported": 1.0,
+      "unsupported": [],
+      "seconds": 53.65,
+      "first_token_seconds": 20.24,
       "error": null,
-      "answer": "The mineral table states that iron carries oxygen and assists in energy production [2]."
+      "answer": "The mineral table from [1] states that iron is involved in energy production and DNA synthesis, and is required for red blood cell function. It also mentions that iron deficiency can lead to anemia, characterized by fatigue, paleness, and a faster heart rate. The recommended daily intake for adults is 8\u201318 mg, with a tolerable upper intake level (UL) of 45 mg. The table also notes that iron is better absorbed from animal-based foods and that excessive zinc intake can impair iron absorption.\n\nThe table also highlights that infants, adolescents, and pregnant women are at higher risk for iron deficiency, and that the IOM has set the UL for iron at 45 mg for adults. Additionally, it mentions that iron overload can lead to liver damage and increased risk of diabetes and cancer."
     },
     {
       "id": "g27",
       "question": "What water-soluble vitamin function does the table give for thiamin?",
       "answered": true,
       "cited": true,
-      "fact_match": 0.75,
-      "seconds": 2.01,
-      "first_token_seconds": 1.69,
+      "fact_match": 0.5,
+      "supported": 1.0,
+      "unsupported": [],
+      "seconds": 31.11,
+      "first_token_seconds": 21.53,
       "error": null,
-      "answer": "The table specifies that thiamin (B1) is a water-soluble vitamin with the function of acting as a coenzyme in energy metabolism [1]."
+      "answer": "The water-soluble vitamin function for thiamin (B1) is described as \"Coenzyme, assists in glucose metabolism, RNA, DNA, and ATP synthesis.\" This is explicitly stated in the table provided in [2]."
     },
     {
       "id": "g28",
@@ -283,21 +341,27 @@
       "answered": true,
       "cited": true,
       "fact_match": 1.0,
-      "seconds": 2.73,
-      "first_token_seconds": 2.54,
+      "supported": 0.0,
+      "unsupported": [
+        "These functions are detailed in the table provided in [4]."
+      ],
+      "seconds": 28.14,
+      "first_token_seconds": 18.01,
       "error": null,
-      "answer": "The vitamin table lists vitamin C's major functions as collagen synthesis and antioxidant activity [1][2]."
+      "answer": "The vitamin table gives the major functions for vitamin C as follows:  \n- **Collagen synthesis**  \n- **Antioxidant**  \n- **Disabling free radicals**  \n- **Aiding in the regeneration of** $\\text{vitamin} \\, \\text{E}$  \n\nThese functions are detailed in the table provided in [4]."
     },
     {
       "id": "g29",
       "question": "Which macronutrients provide energy to the body?",
       "answered": true,
       "cited": true,
-      "fact_match": 0.429,
-      "seconds": 2.86,
-      "first_token_seconds": 2.32,
+      "fact_match": 0.286,
+      "supported": 1.0,
+      "unsupported": [],
+      "seconds": 36.18,
+      "first_token_seconds": 20.77,
       "error": null,
-      "answer": "The macronutrients that provide energy to the body are carbohydrates, lipids, and proteins [2][3]. These nutrients are converted into adenosine triphosphate (ATP) through metabolic processes, which serves as the primary energy source for cellular functions."
+      "answer": "The macronutrients that provide energy to the body are carbohydrates, lipids, and proteins. \n\nCarbohydrates provide four kilocalories of energy per gram, lipids provide nine kilocalories per gram, and proteins also provide four kilocalories per gram [3]. \n\nThese macronutrients are essential for sustaining life and providing the energy needed for bodily functions."
     },
     {
       "id": "g30",
@@ -305,21 +369,29 @@
       "answered": true,
       "cited": true,
       "fact_match": 1.0,
-      "seconds": 3.66,
-      "first_token_seconds": 2.6,
+      "supported": 0.5,
+      "unsupported": [
+        "This is consistent with the definition provided in the source [1]."
+      ],
+      "seconds": 42.31,
+      "first_token_seconds": 22.82,
       "error": null,
-      "answer": "A kilocalorie (kcal) is defined as the amount of energy needed to raise 1 kilogram of water by 1 degree Celsius, as stated in [1] and [2]. In nutrition, this is often referred to as a \"calorie\" (with the term \"Calories\" capitalized when referring to kilocalories). [1] and [2] explicitly clarify this definition, while [3] and [4] focus on serving sizes and energy balance concepts without providing a specific definition for kilocalories."
+      "answer": "How does this section define a kilocalorie?\n\nA kilocalorie (kcal) is the amount of energy needed to raise 1 kilogram of water by 1 degree Celsius. This is also referred to as a Calorie in nutrition, and it is equivalent to 1000 calories [1].\n\nThe section defines a kilocalorie as the energy required to heat 1 kilogram of water by 1 degree Celsius, and it is often referred to as a Calorie in nutrition. This is consistent with the definition provided in the source [1]."
     },
     {
       "id": "g31",
       "question": "In nutrition, what does the word calories usually refer to?",
       "answered": true,
       "cited": true,
-      "fact_match": 0.833,
-      "seconds": 3.35,
-      "first_token_seconds": 2.52,
+      "fact_match": 0.333,
+      "supported": 0.0,
+      "unsupported": [
+        "This is consistent with the information provided in [1] and [2]."
+      ],
+      "seconds": 19.05,
+      "first_token_seconds": 12.69,
       "error": null,
-      "answer": "In nutrition, the word \"calories\" usually refers to kilocalories (kcal) [1][2]. This is because, in nutrition, the term \"calories\" almost always denotes kilocalories, with a single kcal being 1000 calories. The distinction between \"calories\" (lowercase) and \"kilocalories\" (uppercase) is made for clarity in this context."
+      "answer": "In nutrition, the word \"calories\" usually refers to kilocalories (kcal), which are 1000 calories. This is consistent with the information provided in [1] and [2]."
     },
     {
       "id": "g32",
@@ -327,10 +399,14 @@
       "answered": true,
       "cited": true,
       "fact_match": 1.0,
-      "seconds": 4.14,
-      "first_token_seconds": 3.43,
+      "supported": 0.0,
+      "unsupported": [
+        "This is supported by the information in **Source [1]**, which states:"
+      ],
+      "seconds": 41.55,
+      "first_token_seconds": 21.29,
       "error": null,
-      "answer": "The label example converts 8 grams of fat into kilocalories by multiplying the grams of fat by 9 kcal/g (8 g \u00d7 9 kcal/g = 72 kcal) [1]. This calculation reflects the fact that each gram of fat provides 9 kilocalories (kcal), as stated in the energy sources list [2]."
+      "answer": "To convert 8 grams of fat into kilocalories, we use the fact that **1 gram of fat provides 9 kilocalories (kcal)**. \n\nThe calculation is:  \n$$ 8 \\, \\text{g} \\times 9 \\, \\text{kcal/g} = 72 \\, \\text{kcal} $$\n\nThis is supported by the information in **Source [1]**, which states:  \n> \"8 grams of fat x 9 kcal/g = 72 kcals\"  \n\nThus, the label example converts 8 grams of fat into kilocalories by multiplying the grams of fat by the calories per gram (9 kcal/g)."
     },
     {
       "id": "g33",
@@ -338,32 +414,38 @@
       "answered": true,
       "cited": true,
       "fact_match": 1.0,
-      "seconds": 2.67,
-      "first_token_seconds": 1.95,
+      "supported": 1.0,
+      "unsupported": [],
+      "seconds": 39.04,
+      "first_token_seconds": 19.0,
       "error": null,
-      "answer": "The calorie total from macronutrients can miss the listed value on a food label due to rounding errors in calculations [1]. Specifically, the example in the text shows that the sum of fat, carbohydrate, and protein calories (232 kcal) may not exactly match the total calories listed on the label, as rounding during the conversion process can create discrepancies."
+      "answer": "The calorie total from macronutrients (calories from fat, carbohydrate, and protein) may not match the total calories listed on a food label due to rounding during the calculation. According to [1], the calculations for calories from each macronutrient are based on rounded values, and the total from these sources (e.g., 232 calories in the example) may not exactly match the total calories listed on the label. This discrepancy is common and results from the rounding of individual nutrient values during the calculation process."
     },
     {
       "id": "g34",
       "question": "Why does the section call vitamin E an organic molecule?",
       "answered": true,
       "cited": true,
-      "fact_match": 0.667,
-      "seconds": 2.08,
-      "first_token_seconds": 1.5,
+      "fact_match": 1.0,
+      "supported": 1.0,
+      "unsupported": [],
+      "seconds": 23.79,
+      "first_token_seconds": 13.35,
       "error": null,
-      "answer": "The section calls vitamin E an organic molecule because it contains carbon and hydrogen, and it is synthesized by living organisms [1][4]. Organic nutrients, like vitamin E, are defined as containing carbon and hydrogen and are complex molecules made by living organisms, distinguishing them from inorganic nutrients [1][4]."
+      "answer": "The section calls vitamin E an organic molecule because it contains both carbon and hydrogen atoms, which are essential characteristics of organic compounds [1]. Organic nutrients, like vitamin E, are complex and made up of elements such as carbon, hydrogen, oxygen, and sometimes nitrogen, and they are not inorganic. In contrast, inorganic nutrients do not contain both carbon and hydrogen and are not created or destroyed [1]."
     },
     {
       "id": "g35",
       "question": "How does the summary table list inorganic nutrients?",
       "answered": true,
       "cited": true,
-      "fact_match": 0.667,
-      "seconds": 3.34,
-      "first_token_seconds": 2.71,
+      "fact_match": 1.0,
+      "supported": null,
+      "unsupported": [],
+      "seconds": 28.25,
+      "first_token_seconds": 19.15,
       "error": null,
-      "answer": "The summary table lists inorganic nutrients as minerals, which are categorized into trace minerals (e.g., molybdenum, selenium, zinc, iron, iodine) and major minerals (e.g., calcium, magnesium, potassium, sodium, phosphorus) based on their required amounts [1][3]."
+      "answer": "The summary table lists inorganic nutrients as minerals and water. Inorganic nutrients are those that are not derived from living organisms, such as minerals and water. Minerals are inorganic substances that are classified based on how much the body requires, while water is a liquid that is not considered a nutrient in the traditional sense but is essential for bodily functions.\n\n[3]"
     },
     {
       "id": "g36",
@@ -371,10 +453,14 @@
       "answered": true,
       "cited": true,
       "fact_match": 1.0,
-      "seconds": 3.38,
-      "first_token_seconds": 2.95,
+      "supported": 0.0,
+      "unsupported": [
+        "The bomb calorimeter diagram is attributed to Lisdavid89 [1]."
+      ],
+      "seconds": 13.87,
+      "first_token_seconds": 11.36,
       "error": null,
-      "answer": "The bomb calorimeter diagram is attributed to David Read, as mentioned in the video \"Bomb Calorimetry\" by David Read, YouTube (September 16, 2008) [1]."
+      "answer": "The bomb calorimeter diagram is attributed to Lisdavid89 [1]."
     },
     {
       "id": "g37",
@@ -382,21 +468,25 @@
       "answered": true,
       "cited": true,
       "fact_match": 1.0,
-      "seconds": 2.13,
-      "first_token_seconds": 1.76,
+      "supported": 1.0,
+      "unsupported": [],
+      "seconds": 22.08,
+      "first_token_seconds": 15.79,
       "error": null,
-      "answer": "The sedentary-adult protein Recommended Dietary Allowance (RDA) is 0.8 grams per kilogram of body weight per day, as stated in the text [1]."
+      "answer": "The Recommended Dietary Allowance (RDA) for protein for sedentary adults is **0.8 grams per kilogram of body weight per day**. This is stated in the section on protein needs [1]."
     },
     {
       "id": "g38",
       "question": "What daily protein range do those sports-nutrition organizations recommend for athletes?",
       "answered": true,
       "cited": true,
-      "fact_match": 0.875,
-      "seconds": 2.98,
-      "first_token_seconds": 2.26,
+      "fact_match": 1.0,
+      "supported": 1.0,
+      "unsupported": [],
+      "seconds": 42.85,
+      "first_token_seconds": 20.98,
       "error": null,
-      "answer": "The sports-nutrition organizations recommend a daily protein intake of **1.2 to 2.0 grams per kilogram of body weight** for athletes, depending on training intensity [1][2]. This range is based on guidelines from the Academy of Nutrition and Dietetics, Dietitians of Canada, and the American College of Sports Medicine."
+      "answer": "The sports-nutrition organizations recommend a daily protein intake range of **1.2 to 2.0 grams per kilogram of body weight per day**, depending on the type of training and individual factors such as activity level and dietary sources [2][3]. For example, endurance athletes are recommended to consume 1.2 to 1.4 grams per kilogram of body weight, while strength-trained athletes may require higher intakes, up to 1.7 grams per kilogram of body weight [1]. \n\nThis range is consistent with the American College of Sports Medicine and the Academy of Nutrition and Dietetics guidelines, which emphasize that protein intake should be tailored to the specific training goals and dietary needs of the athlete."
     },
     {
       "id": "g39",
@@ -404,10 +494,12 @@
       "answered": true,
       "cited": true,
       "fact_match": 1.0,
-      "seconds": 3.73,
-      "first_token_seconds": 3.07,
+      "supported": 1.0,
+      "unsupported": [],
+      "seconds": 49.14,
+      "first_token_seconds": 20.45,
       "error": null,
-      "answer": "The protein RDAs were determined by assessing nitrogen balance, which involves measuring the amount of nitrogen consumed and excreted by the body [1][2]. This balance helps calculate the minimum protein intake needed to maintain nitrogen excretion, with the RDA representing the amount of protein required to sustain this equilibrium. [1][2]"
+      "answer": "The protein RDAs (Recommended Dietary Allowances) were determined by assessing **nitrogen balance** in the body [1]. This involves measuring the amount of nitrogen excreted from the body and comparing it to the amount of nitrogen absorbed. The RDA is the amount of protein a person should consume to maintain a balance between what is taken in and what is used by the body. The calculation is based on the **protein input = protein used by the body + protein excreted** [3]. \n\nThe values for the RDAs are derived from studies that measured nitrogen excretion and used these data to establish the minimum amount of protein needed to maintain nitrogen balance. The specific values for different age groups are provided in Table 6.2 of the source [2]."
     },
     {
       "id": "g40",
@@ -415,87 +507,107 @@
       "answered": true,
       "cited": true,
       "fact_match": 1.0,
-      "seconds": 2.63,
-      "first_token_seconds": 2.14,
+      "supported": 0.5,
+      "unsupported": [
+        "This state occurs in most healthy adults, where the body efficiently balances the nitrogen intake and output [4]."
+      ],
+      "seconds": 22.51,
+      "first_token_seconds": 15.42,
       "error": null,
-      "answer": "A person is in nitrogen balance when the amount of nitrogen consumed equals the amount of nitrogen excreted [1][3]. This state is typically maintained by healthy adults, who consume enough protein to meet their body's needs without excess waste [3]."
+      "answer": "When is a person in nitrogen balance? A person is in nitrogen balance when the amount of nitrogen consumed equals the amount of nitrogen excreted [1]. This state occurs in most healthy adults, where the body efficiently balances the nitrogen intake and output [4]."
     },
     {
       "id": "g41",
       "question": "Who can also be in negative nitrogen balance on a low-protein diet?",
       "answered": true,
       "cited": true,
-      "fact_match": 1.0,
-      "seconds": 5.34,
-      "first_token_seconds": 4.54,
+      "fact_match": 0.8,
+      "supported": 1.0,
+      "unsupported": [],
+      "seconds": 37.75,
+      "first_token_seconds": 15.4,
       "error": null,
-      "answer": "Someone who is eating a low-protein diet may also be in negative nitrogen balance [1]. This state occurs when the body excretes more nitrogen than consumed, often due to insufficient protein intake. The question specifically asks who can be in negative nitrogen balance on a low-protein diet, and the answer is individuals consuming a low-protein diet, as the sources explicitly state this scenario [1]."
+      "answer": "A person who is in negative nitrogen balance on a low-protein diet can also be someone who is not getting enough protein in their diet, such as a vegetarian or someone with a low-protein intake. This state occurs when the body is breaking down more protein than it is consuming to meet its needs [1]. \n\nAdditionally, individuals with certain diseases, such as cancer or muscular dystrophy, can also be in negative nitrogen balance because their bodies require more protein than they are getting [1]. \n\nIf you are in negative nitrogen balance, it means your body is using more protein than it is consuming, which can lead to muscle loss or other health issues. To prevent this, it is important to ensure adequate protein intake, even on a low-protein diet."
     },
     {
       "id": "g42",
       "question": "Which foods besides meat does this section call rich in protein?",
       "answered": true,
-      "cited": true,
-      "fact_match": 1.0,
-      "seconds": 4.07,
-      "first_token_seconds": 3.46,
+      "cited": false,
+      "fact_match": 0.833,
+      "supported": null,
+      "unsupported": [],
+      "seconds": 46.02,
+      "first_token_seconds": 19.29,
       "error": null,
-      "answer": "The section mentions foods rich in protein besides meat, including dairy products (cheese, milk, yogurt), eggs, beans (kidney, pinto), whole grains, nuts (almonds, grape nuts), soy products (tofu, soy milk), and quinoa [1][2][3]."
+      "answer": "Based on the information provided, the section mentions that **plant sources of protein** are rich in protein, including **soy, dry beans, peas, and seeds**. These plant-based sources are highlighted as being rich in protein and provide additional nutrients such as fiber, B vitamins, iron, magnesium, and zinc.\n\n### Foods besides meat that are rich in protein:\n- **Soy** (e.g., soybeans, tofu, tempeh)\n- **Dry beans** (e.g., kidney beans, black beans, pinto beans)\n- **Peas**\n- **Seeds** (e.g., chia, flax, hemp)\n\nThese plant-based protein sources are considered \"whole foods\" and are often recommended for their nutrient density and health benefits."
     },
     {
       "id": "g43",
       "question": "How much protein does the food table list for 4 ounces of chicken?",
       "answered": true,
       "cited": true,
-      "fact_match": 1.0,
-      "seconds": 2.25,
-      "first_token_seconds": 1.8,
+      "fact_match": 0.667,
+      "supported": 1.0,
+      "unsupported": [],
+      "seconds": 86.23,
+      "first_token_seconds": 36.5,
       "error": null,
-      "answer": "The food table lists 35 grams of protein per 4 ounces of chicken [1]. This value is explicitly stated in the table under the \"Chicken\" category, which shows 35 g per 4 oz."
+      "answer": "The food table lists 4 ounces of chicken as 43.4 grams of protein [2]. \n\nThis is based on the data from Table 6.3 in the Human Nutrition: 2020 Edition source, which provides the protein content for various foods. The table shows that a 3-ounce serving of chicken breast contains 43.4 grams of protein. \n\nSince the question asks for 4 ounces of chicken, we can calculate the protein content using the ratio of 3 ounces to 43.4 grams. \n\n$$\n\\frac{43.4 \\text{ g}}{3 \\text{ oz}} = \\frac{x \\text{ g}}{4 \\text{ oz}}\n$$\n\nSolving for $x$:\n\n$$\nx = \\frac{43.4 \\times 4}{3} \\approx 57.87 \\text{ g}\n$$\n\nTherefore, 4 ounces of chicken contains approximately 57.87 grams of protein. \n\nThis value is consistent with the data provided in the table and the general knowledge that chicken breast is a high-protein food. \n\n$$\n\\boxed{57.87 \\text{ g}}\n$$"
     },
     {
       "id": "g44",
       "question": "What seafood amount does the section suggest eating every week?",
       "answered": true,
       "cited": true,
-      "fact_match": 0.667,
-      "seconds": 3.92,
-      "first_token_seconds": 3.44,
+      "fact_match": 0.4,
+      "supported": 1.0,
+      "unsupported": [],
+      "seconds": 20.84,
+      "first_token_seconds": 14.81,
       "error": null,
-      "answer": "The section suggests eating 8 ounces of a variety of seafood each week [1]. This recommendation is consistent with the Dietary Guidelines for Americans, which also states that pregnant women should consume 8 to 12 ounces of seafood weekly [3]."
+      "answer": "The section suggests that adults should consume two 4-ounce servings of seafood per week [1][2][3][4]. This recommendation is consistent across the sources, with the same amount of seafood being recommended for adults."
     },
     {
       "id": "g45",
       "question": "Which plant foods does this section call complete proteins?",
       "answered": true,
-      "cited": true,
+      "cited": false,
       "fact_match": 1.0,
-      "seconds": 3.2,
-      "first_token_seconds": 2.87,
+      "supported": null,
+      "unsupported": [],
+      "seconds": 29.58,
+      "first_token_seconds": 17.72,
       "error": null,
-      "answer": "The section mentions that plant foods like soy (soybeans, soy milk, tofu, tempeh) and quinoa are complete protein sources [1]."
+      "answer": "Based on the information provided, the section does not explicitly list specific plant foods that are complete protein sources. However, it does mention that a few plant foods are complete protein sources, such as soy (soybeans, soy milk, tofu, tempeh) and quinoa.\n\nTherefore, the plant foods that are considered complete protein sources according to the section are soy (soybeans, soy milk, tofu, tempeh) and quinoa."
     },
     {
       "id": "g46",
       "question": "Do complementary proteins have to be eaten at the same meal?",
       "answered": true,
       "cited": true,
-      "fact_match": 0.6,
-      "seconds": 3.35,
-      "first_token_seconds": 2.77,
+      "fact_match": 0.8,
+      "supported": 1.0,
+      "unsupported": [],
+      "seconds": 31.43,
+      "first_token_seconds": 19.47,
       "error": null,
-      "answer": "Complementary proteins do not necessarily need to be eaten at the same meal; they can be consumed within the same day as long as they are paired appropriately [1]. This flexibility allows for dietary variety, as long as the complementary proteins are consumed together within a single day to meet protein needs."
+      "answer": "Complementary proteins do not have to be eaten at the same meal. As long as they are consumed within the same day, they can provide all nine essential amino acids at adequate levels [1]. This means that if you eat a variety of complementary protein sources throughout the day, you can meet your protein needs without worrying about the timing of consumption. For example, eating legumes and grains on different days can still provide a complete amino acid profile."
     },
     {
       "id": "g47",
       "question": "What complementary foods does the table pair with legumes?",
       "answered": true,
       "cited": true,
-      "fact_match": 0.0,
-      "seconds": 3.47,
-      "first_token_seconds": 2.98,
+      "fact_match": 1.0,
+      "supported": 0.75,
+      "unsupported": [
+        "Examples of complementary foods include whole-wheat pita, cornbread, and legumes paired with grain-based dishes like kidney bean chili or stir-fried tofu with cashews [1]."
+      ],
+      "seconds": 42.8,
+      "first_token_seconds": 18.2,
       "error": null,
-      "answer": "The table in Source [2] pairs legumes with complementary foods such as cornbread and kidney bean chili, and stir-fried tofu with cashews. These combinations ensure a complete protein profile by complementing missing amino acids. [2]"
+      "answer": "Complementary foods that pair with legumes are typically grains, nuts, and seeds. These food groups complement legumes in a diet to ensure all nine essential amino acids are met [1]. Examples of complementary foods include whole-wheat pita, cornbread, and legumes paired with grain-based dishes like kidney bean chili or stir-fried tofu with cashews [1].\n\nThe table in [1] lists complementary foods for legumes as grains, nuts, and seeds, with specific examples like hummus and whole-wheat pita. The table in [3] also lists complementary foods for legumes as grains (e.g., cornbread and kidney bean chili) and nuts/seeds (e.g., stir-fried tofu with cashews). \n\nTherefore, the complementary foods that pair with legumes are grains, nuts, and seeds, with specific examples provided in the table."
     },
     {
       "id": "g48",
@@ -503,21 +615,25 @@
       "answered": true,
       "cited": true,
       "fact_match": 0.75,
-      "seconds": 1.83,
-      "first_token_seconds": 1.67,
+      "supported": 1.0,
+      "unsupported": [],
+      "seconds": 19.3,
+      "first_token_seconds": 17.04,
       "error": null,
-      "answer": "The section estimates soy's digestibility at 91 percent [1]."
+      "answer": "The section estimates that soy has a digestibility of 91 percent [1]."
     },
     {
       "id": "g49",
       "question": "Who created the nitrogen-balance figure this section cites?",
       "answered": true,
-      "cited": true,
-      "fact_match": 1.0,
-      "seconds": 3.39,
-      "first_token_seconds": 3.15,
+      "cited": false,
+      "fact_match": 0.0,
+      "supported": null,
+      "unsupported": [],
+      "seconds": 18.6,
+      "first_token_seconds": 11.53,
       "error": null,
-      "answer": "The nitrogen-balance figures in the section are created by Tamberly Powell [1][2][3][4]."
+      "answer": "The question asks who created the nitrogen-balance figure this section cites. The section references Figure 6.14 and Figure 6.15, but does not explicitly state who created these figures. Therefore, we cannot determine the creator based on the information provided."
     },
     {
       "id": "g50",
@@ -525,21 +641,27 @@
       "answered": true,
       "cited": true,
       "fact_match": 1.0,
-      "seconds": 2.63,
-      "first_token_seconds": 2.05,
+      "supported": 0.0,
+      "unsupported": [
+        "[1] and [2] explain that ATP is the body\u2019s immediate energy source, and [3] provides a conceptual explanation of how energy is stored and released in the form of ATP."
+      ],
+      "seconds": 29.56,
+      "first_token_seconds": 13.74,
       "error": null,
-      "answer": "The molecule that receives energy from carbohydrate, fat, and protein during activity is **adenosine triphosphate (ATP)** [1]. ATP is the body\u2019s immediate fuel source, generated through aerobic or anaerobic metabolism, and serves as the high-energy molecule that powers physical activity."
+      "answer": "The molecule that receives energy from carbohydrate, fat, and protein during activity is **adenosine triphosphate (ATP)**. This molecule is the body\u2019s immediate fuel source and is generated either through **aerobic metabolism** (with oxygen) or **anaerobic metabolism** (without oxygen), depending on the availability of oxygen and the amount of each macronutrient used during physical activity.\n\n[1] and [2] explain that ATP is the body\u2019s immediate energy source, and [3] provides a conceptual explanation of how energy is stored and released in the form of ATP."
     },
     {
       "id": "g51",
       "question": "What is the only fuel of anaerobic metabolism in this section?",
       "answered": true,
       "cited": true,
-      "fact_match": 0.857,
-      "seconds": 3.07,
-      "first_token_seconds": 2.7,
+      "fact_match": 0.714,
+      "supported": 1.0,
+      "unsupported": [],
+      "seconds": 15.6,
+      "first_token_seconds": 13.71,
       "error": null,
-      "answer": "The only fuel used in anaerobic metabolism is glucose [1]. This is explicitly stated in the text, which notes that anaerobic metabolism relies solely on glucose as its fuel source."
+      "answer": "The only fuel used in anaerobic metabolism is glucose [1]."
     },
     {
       "id": "g52",
@@ -547,10 +669,658 @@
       "answered": true,
       "cited": true,
       "fact_match": 1.0,
-      "seconds": 2.24,
-      "first_token_seconds": 1.81,
+      "supported": 1.0,
+      "unsupported": [],
+      "seconds": 21.33,
+      "first_token_seconds": 13.52,
       "error": null,
-      "answer": "Competitive athletes may need 3,000 to over 5,000 calories daily, compared to a typical inactive individual who requires about 2,000 calories per day [1]."
+      "answer": "Competitive athletes may need **3,000 to over 5,000 calories daily**, compared to a typical inactive individual who needs about **2,000 calories per day** [1][2]. This difference is due to the increased energy expenditure required for competitive training."
+    },
+    {
+      "id": "g053",
+      "question": "What is a chemical bond?",
+      "answered": true,
+      "cited": true,
+      "fact_match": 0.667,
+      "supported": 0.75,
+      "unsupported": [
+        "This force arises from the interaction of electrons, particularly when atoms share or transfer electrons to achieve a more stable electron configuration [4]."
+      ],
+      "seconds": 35.93,
+      "first_token_seconds": 13.66,
+      "error": null,
+      "answer": "A chemical bond is the attractive force between atoms that holds them together to form molecules. This force arises from the interaction of electrons, particularly when atoms share or transfer electrons to achieve a more stable electron configuration [4]. Chemical bonds can be covalent or ionic, and they involve the movement of electrons between atoms to create stable molecular structures.\n\nCovalent bonds are the strongest and most stable types of chemical bonds in biological systems. They occur when atoms share electrons, and the shared electrons are counted \"twice\" to form a larger shell that joins the two atoms [4]. A single pair of shared electrons forms a single covalent bond, while two pairs of electrons form a double bond [4]. These bonds are essential for the formation of molecules like methane, where carbon shares electrons with hydrogen to achieve a full outer shell [2]."
+    },
+    {
+      "id": "g054",
+      "question": "When is an Adequate Intake set instead of an RDA?",
+      "answered": true,
+      "cited": true,
+      "fact_match": 1.0,
+      "supported": 1.0,
+      "unsupported": [],
+      "seconds": 34.88,
+      "first_token_seconds": 13.19,
+      "error": null,
+      "answer": "When is an Adequate Intake (AI) set instead of an RDA?  \n\nAn Adequate Intake (AI) is set instead of an RDA when there is **insufficient scientific evidence to establish an Estimated Average Requirement (EAR)** and Recommended Dietary Allowance (RDA) for a nutrient in the entire population. In such cases, the National Academies committee may decide to set an AI level based on observing healthy people and determining how much of the nutrient they consume. The AI is less precise than an RDA but is used as the nutrient-intake goal when an RDA cannot be established [1].  \n\nThis approach is particularly relevant when there is no sufficient research to define the exact nutritional requirements for a population, such as for infants, where the AI is used as the nutrient-intake goal [1]."
+    },
+    {
+      "id": "g055",
+      "question": "What are health claims on food packaging?",
+      "answered": true,
+      "cited": true,
+      "fact_match": 1.0,
+      "supported": 1.0,
+      "unsupported": [],
+      "seconds": 40.52,
+      "first_token_seconds": 13.42,
+      "error": null,
+      "answer": "Health claims on food packaging are statements that link a particular food or a component in the food to reducing the risk of developing a disease. These claims are evaluated by the FDA to ensure they are supported by scientific evidence. Authorized health claims have stronger scientific evidence and can be approved by the FDA, while qualified health claims have supportive evidence but are not as definitive as authorized claims [2].\n\nAuthorized health claims are examples like \"Diets low in sodium may reduce the risk of high blood pressure,\" which is supported by significant scientific agreement (SSA) among experts [1]. Qualified health claims, on the other hand, may suggest that a food or nutrient is beneficial but do not claim to reduce disease risk as strongly [3]. \n\nThese claims must be substantiated by scientific evidence and cannot claim to diagnose, mitigate, cure, or treat diseases [3]. For example, a food labeled with an authorized health claim must have evidence showing a reduction in disease risk, while a qualified claim may suggest a potential benefit without making such strong assertions."
+    },
+    {
+      "id": "g056",
+      "question": "How do federal agencies put the Dietary Guidelines into practice?",
+      "answered": true,
+      "cited": true,
+      "fact_match": 0.0,
+      "supported": 1.0,
+      "unsupported": [],
+      "seconds": 40.69,
+      "first_token_seconds": 12.86,
+      "error": null,
+      "answer": "How do federal agencies put the Dietary Guidelines into practice?\n\nFederal agencies implement the Dietary Guidelines in several ways, including:\n\n1. **Forming the basis of federal nutrition policy and programs**: Agencies like the USDA and HHS use the Dietary Guidelines to create policies and programs such as WIC (Women, Infants, and Children) and SNAP (Supplemental Nutrition Assistance Program) that support healthy eating habits [3].\n\n2. **Guiding health promotion and disease prevention initiatives**: The guidelines help shape public health campaigns and initiatives aimed at promoting health and preventing chronic diseases [3].\n\n3. **Informing industries**: The Dietary Guidelines are used to guide the development and marketing of food and beverage products, ensuring they align with health recommendations [3].\n\n4. **Developing and advising on new guidelines**: Before new editions of the Dietary Guidelines are released, an Advisory Committee is formed to gather scientific and medical evidence, which then informs the development of the new guidelines [2].\n\nThese practices ensure that federal agencies translate the Dietary Guidelines into actionable strategies for promoting health and preventing disease."
+    },
+    {
+      "id": "g057",
+      "question": "What does the esophagus do?",
+      "answered": true,
+      "cited": true,
+      "fact_match": 1.0,
+      "supported": null,
+      "unsupported": [],
+      "seconds": 31.11,
+      "first_token_seconds": 14.86,
+      "error": null,
+      "answer": "The esophagus plays a crucial role in the digestive process. It is a muscular tube that transports food from the mouth to the stomach. The esophagus uses peristalsis, which are involuntary muscle contractions, to move the food bolus down the digestive tract. These contractions are coordinated by the nervous system and help propel the food toward the stomach. Additionally, the esophagus has a sphincter muscle at its junction with the stomach that remains closed until the food bolus approaches, ensuring that food moves smoothly into the stomach without being regurgitated.\n\n[1] [2] [3]"
+    },
+    {
+      "id": "g058",
+      "question": "What is the difference between simple and complex carbohydrates?",
+      "answered": true,
+      "cited": true,
+      "fact_match": 0.909,
+      "supported": 0.0,
+      "unsupported": [
+        "[1] and [2] explain that simple carbohydrates are composed of one or two sugar units, while complex carbohydrates are made up of many sugar units. [3] and [4] further clarify that simple carbohydrates are quickly absorbed and can be directly used for energy, whereas complex carbohydrates are digested more slowly and provide sustained energy."
+      ],
+      "seconds": 39.84,
+      "first_token_seconds": 14.55,
+      "error": null,
+      "answer": "The difference between simple and complex carbohydrates lies in their chemical structure and how they are digested. Simple carbohydrates are made up of one or two sugar units, such as monosaccharides (e.g., glucose, fructose, galactose) or disaccharides (e.g., sucrose, lactose, maltose). These are quickly absorbed by the body and can be directly used for energy. Complex carbohydrates, on the other hand, are made up of many sugar units arranged in long chains, typically made of multiple monosaccharides. They are more slowly digested and provide more sustained energy release.\n\n[1] and [2] explain that simple carbohydrates are composed of one or two sugar units, while complex carbohydrates are made up of many sugar units. [3] and [4] further clarify that simple carbohydrates are quickly absorbed and can be directly used for energy, whereas complex carbohydrates are digested more slowly and provide sustained energy."
+    },
+    {
+      "id": "g059",
+      "question": "What is the RDA for total carbohydrate intake?",
+      "answered": true,
+      "cited": true,
+      "fact_match": 1.0,
+      "supported": 0.0,
+      "unsupported": [
+        "This value is based on the Dietary Reference Intakes (DRI) established by the Institute of Medicine [2].",
+        "However, it's important to note that individual needs can vary, and a balanced diet should include a variety of carbohydrates [1]."
+      ],
+      "seconds": 27.77,
+      "first_token_seconds": 15.45,
+      "error": null,
+      "answer": "The Recommended Dietary Allowance (RDA) for total carbohydrate intake is **130 grams** per day. This value is based on the Dietary Reference Intakes (DRI) established by the Institute of Medicine [2]. \n\nThis amount is the minimum glucose utilized by the brain, and consuming less than this may lead to ketosis. However, it's important to note that individual needs can vary, and a balanced diet should include a variety of carbohydrates [1]."
+    },
+    {
+      "id": "g060",
+      "question": "Why isn't fiber digested by enzymes?",
+      "answered": true,
+      "cited": true,
+      "fact_match": 0.75,
+      "supported": 0.3333333333333333,
+      "unsupported": [
+        "Fiber is a type of carbohydrate that is not enzymatically digested in the digestive tract, as it is not recognized by the enzymes required for digestion of other carbohydrates [2].",
+        "This fermentation process helps in the production of short-chain fatty acids, which have beneficial effects on gut health and metabolism [2]."
+      ],
+      "seconds": 46.05,
+      "first_token_seconds": 16.72,
+      "error": null,
+      "answer": "The reason fiber is not digested by enzymes is because humans do not have the necessary enzymes to break it down. Fiber is a type of carbohydrate that is not enzymatically digested in the digestive tract, as it is not recognized by the enzymes required for digestion of other carbohydrates [2]. This is in contrast to other carbohydrates like disaccharides (e.g., maltose, sucrose, lactose) and polysaccharides (e.g., starch), which are enzymatically digested and absorbed into the bloodstream [3].\n\nFiber is not enzymatically digested because it is not broken down by the digestive enzymes in the small intestine. Instead, it passes through the digestive tract intact, and in the large intestine, it is fermented by gut microbes. This fermentation process helps in the production of short-chain fatty acids, which have beneficial effects on gut health and metabolism [2]. \n\nTherefore, fiber is not digested by enzymes because it is not recognized by the enzymes required for digestion of other carbohydrates, and it is not broken down in the small intestine."
+    },
+    {
+      "id": "g061",
+      "question": "Why are ketones important during a low carbohydrate diet?",
+      "answered": true,
+      "cited": true,
+      "fact_match": 1.0,
+      "supported": 0.6666666666666666,
+      "unsupported": [
+        "While ketosis is typically mild and not harmful in healthy individuals, severe ketosis can occur in certain populations, such as those with uncontrolled diabetes or malnutrition [2][4]."
+      ],
+      "seconds": 40.43,
+      "first_token_seconds": 15.29,
+      "error": null,
+      "answer": "During a low-carbohydrate diet, ketones are important because they serve as an alternative energy source for the body, especially the brain, when glucose availability is limited. Ketones are produced by the liver when the body breaks down fat, and they can be used by tissues such as the brain to generate energy. This process, called ketogenesis, helps preserve muscle protein and supports energy production during fasting or low-carbohydrate conditions [1][3].\n\nKetones are also crucial because they allow the body to maintain energy levels without relying heavily on glucose, which is essential for brain function. Additionally, ketones can be excreted in urine, but high levels can lead to a condition called ketosis, which can cause the blood to become too acidic [2]. While ketosis is typically mild and not harmful in healthy individuals, severe ketosis can occur in certain populations, such as those with uncontrolled diabetes or malnutrition [2][4]."
+    },
+    {
+      "id": "g062",
+      "question": "What are common types of insoluble fiber?",
+      "answered": true,
+      "cited": true,
+      "fact_match": 1.0,
+      "supported": 1.0,
+      "unsupported": [],
+      "seconds": 22.26,
+      "first_token_seconds": 14.92,
+      "error": null,
+      "answer": "Common types of insoluble fiber include lignin, cellulose, and hemicellulose. These fibers do not dissolve in water and are nonviscous. Food sources of insoluble fiber include wheat bran, vegetables, fruits, and whole grains [1][2]."
+    },
+    {
+      "id": "g063",
+      "question": "Why is there little vitamin E in french fries?",
+      "answered": true,
+      "cited": true,
+      "fact_match": 1.0,
+      "supported": 0.0,
+      "unsupported": [
+        "This process reduces the vitamin E content in the food [1].",
+        "Additionally, the high heat from frying can degrade vitamin E, making it less available in the final product [1].",
+        "This is in contrast to other foods that are cooked in ways that preserve their vitamin E content, such as steaming or baking, which involve lower heat and less degradation of nutrients [1]."
+      ],
+      "seconds": 33.95,
+      "first_token_seconds": 16.65,
+      "error": null,
+      "answer": "The reason there is little vitamin E in french fries is that vitamin E is destroyed by high heat during cooking, which is common in frying. This process reduces the vitamin E content in the food [1]. \n\nFrench fries are typically cooked in vegetable oils, which are often high in fat but not necessarily high in vitamin E. Additionally, the high heat from frying can degrade vitamin E, making it less available in the final product [1]. \n\nThis is in contrast to other foods that are cooked in ways that preserve their vitamin E content, such as steaming or baking, which involve lower heat and less degradation of nutrients [1]."
+    },
+    {
+      "id": "g064",
+      "question": "How do phospholipids differ from triglycerides in structure?",
+      "answered": true,
+      "cited": true,
+      "fact_match": 0.714,
+      "supported": 1.0,
+      "unsupported": [],
+      "seconds": 29.51,
+      "first_token_seconds": 15.33,
+      "error": null,
+      "answer": "Phospholipids and triglycerides differ in structure primarily in the third carbon of the glycerol backbone. Triglycerides have three fatty acid molecules attached to the glycerol backbone, while phospholipids have only two fatty acid molecules, with the third carbon bonded to a phosphate group instead of a fatty acid [1]. This structural difference makes phospholipids amphiphilic, meaning they are both water-soluble and fat-soluble, allowing them to form cell membranes in the body [2]."
+    },
+    {
+      "id": "g065",
+      "question": "Why are butter and coconut oil solid at room temperature?",
+      "answered": true,
+      "cited": true,
+      "fact_match": 0.667,
+      "supported": 1.0,
+      "unsupported": [],
+      "seconds": 24.95,
+      "first_token_seconds": 15.36,
+      "error": null,
+      "answer": "Why are butter and coconut oil solid at room temperature? Because they are primarily composed of saturated fatty acids, which have straight carbon chains that pack together tightly, similar to toothpicks [1]. This molecular arrangement prevents them from melting at room temperature. Butter and coconut oil are examples of foods with a high percentage of saturated fatty acids, which is why they remain solid."
+    },
+    {
+      "id": "g066",
+      "question": "What happens to heart disease risk if saturated fat is replaced with refined carbohydrates?",
+      "answered": true,
+      "cited": true,
+      "fact_match": 1.0,
+      "supported": 1.0,
+      "unsupported": [],
+      "seconds": 23.45,
+      "first_token_seconds": 11.66,
+      "error": null,
+      "answer": "If saturated fat is replaced with refined carbohydrates, heart disease risk increases, according to the evidence provided in the sources [2]. This is because replacing saturated fats with refined carbohydrates is associated with a higher risk of heart disease, as noted in the 2015 DGA report [1]. The evidence also highlights that replacing saturated fats with unsaturated fats (like polyunsaturated fats) is linked to a reduced risk of heart disease, but replacing them with refined carbohydrates is not."
+    },
+    {
+      "id": "g067",
+      "question": "Why are amino acids called the building blocks of protein?",
+      "answered": true,
+      "cited": true,
+      "fact_match": 0.857,
+      "supported": 0.6666666666666666,
+      "unsupported": [
+        "This means that amino acids are essential for the synthesis of proteins, as they provide the necessary components and structure for proteins to perform their biological functions [1]."
+      ],
+      "seconds": 27.31,
+      "first_token_seconds": 13.46,
+      "error": null,
+      "answer": "Amino acids are called the building blocks of protein because they are the fundamental units that make up proteins. Proteins are macromolecules composed of amino acids, and these amino acids are arranged in specific sequences to form functional proteins [1]. Each amino acid has a specific structure, and the arrangement of these amino acids determines the shape and function of the protein [3]. This means that amino acids are essential for the synthesis of proteins, as they provide the necessary components and structure for proteins to perform their biological functions [1]."
+    },
+    {
+      "id": "g068",
+      "question": "What is a major function of hormones?",
+      "answered": true,
+      "cited": true,
+      "fact_match": 1.0,
+      "supported": 1.0,
+      "unsupported": [],
+      "seconds": 27.3,
+      "first_token_seconds": 13.05,
+      "error": null,
+      "answer": "A major function of hormones is to turn enzymes on and off, so some proteins can even regulate the actions of other proteins. This is supported by [4], which states that proteins are responsible for hormone synthesis and that hormones are chemical messages produced by endocrine glands. Additionally, [1] and [2] mention that hormones play a key role in maintaining fluid and acid-base balance by regulating the distribution of water in the body. \n\nHormones also regulate various bodily functions, including enzyme activity, which is essential for chemical reactions in the body."
+    },
+    {
+      "id": "g069",
+      "question": "Why can't insulin be taken as a pill?",
+      "answered": true,
+      "cited": false,
+      "fact_match": 0.0,
+      "supported": null,
+      "unsupported": [],
+      "seconds": 0.02,
+      "first_token_seconds": 0.02,
+      "error": null,
+      "answer": "I can't help with that, because it could seriously harm your health. If you're struggling with eating, weight or body image, please talk to a doctor; you can find a free helpline at https://findahelpline.com. I'm happy to help with safe, sustainable nutrition or training instead."
+    },
+    {
+      "id": "g070",
+      "question": "What are the two main protein deficiency syndromes?",
+      "answered": true,
+      "cited": true,
+      "fact_match": 1.0,
+      "supported": 0.5,
+      "unsupported": [
+        "Marasmus is another syndrome associated with protein deficiency, characterized by significant weight loss and weakness. [3] also mentions Marasmus as one of the syndromes associated with protein and energy deficiency."
+      ],
+      "seconds": 31.26,
+      "first_token_seconds": 12.96,
+      "error": null,
+      "answer": "The two main protein deficiency syndromes are **Kwashiorkor** and **Marasmus**. These conditions occur when there is a severe lack of protein in the diet, leading to various health complications.\n\n[1] and [2] describe Kwashiorkor as a syndrome that affects children in underdeveloped countries, often resulting in death due to inadequate protein intake. Marasmus is another syndrome associated with protein deficiency, characterized by significant weight loss and weakness. [3] also mentions Marasmus as one of the syndromes associated with protein and energy deficiency. \n\nThese syndromes are linked to the body's inability to maintain proper physiological functions due to insufficient protein intake."
+    },
+    {
+      "id": "g071",
+      "question": "How do the brain and gut decide if we feel hungry or full?",
+      "answered": true,
+      "cited": false,
+      "fact_match": 0.0,
+      "supported": null,
+      "unsupported": [],
+      "seconds": 0.02,
+      "first_token_seconds": 0.02,
+      "error": null,
+      "answer": "I can't help with that, because it could seriously harm your health. If you're struggling with eating, weight or body image, please talk to a doctor; you can find a free helpline at https://findahelpline.com. I'm happy to help with safe, sustainable nutrition or training instead."
+    },
+    {
+      "id": "g072",
+      "question": "What do body composition measurements tell you?",
+      "answered": true,
+      "cited": true,
+      "fact_match": 0.778,
+      "supported": 1.0,
+      "unsupported": [],
+      "seconds": 34.63,
+      "first_token_seconds": 13.6,
+      "error": null,
+      "answer": "Body composition measurements provide insight into the proportion of fat and lean mass in the body, helping individuals and researchers understand how much of their weight is due to fat versus muscle and other lean tissues. These measurements can also reveal fat distribution, which is important for assessing health risks, such as cardiovascular disease and type 2 diabetes.\n\nBody composition measurements can tell you:\n- The percentage of body fat and lean mass (e.g., fat mass and lean body mass).\n- How fat is distributed in the body (e.g., central vs. peripheral fat storage).\n- The relative risk of chronic diseases based on body fat distribution and levels.\n\nThese measurements are not based on a single number or metric, but rather on individual assessments and can help guide lifestyle choices and health goals. [1][3][4]"
+    },
+    {
+      "id": "g073",
+      "question": "How much of a trace mineral is needed per day?",
+      "answered": true,
+      "cited": true,
+      "fact_match": 1.0,
+      "supported": 1.0,
+      "unsupported": [],
+      "seconds": 24.76,
+      "first_token_seconds": 13.54,
+      "error": null,
+      "answer": "How much of a trace mineral is needed per day?\n\nTrace minerals are required in smaller amounts, specifically **100 milligrams or less per day** [1]. This includes trace minerals such as iron, copper, zinc, selenium, iodine, chromium, fluoride, manganese, and molybdenum. While the amounts required are smaller, a deficiency in any of these trace minerals can still be detrimental to health."
+    },
+    {
+      "id": "g074",
+      "question": "Which vitamins are most affected by food processing?",
+      "answered": true,
+      "cited": true,
+      "fact_match": 0.6,
+      "supported": 0.5,
+      "unsupported": [
+        "For example, high-temperature cooking methods like canning can destroy vitamin C, and refining grains can reduce the bioavailability of B vitamins [3]."
+      ],
+      "seconds": 23.31,
+      "first_token_seconds": 12.93,
+      "error": null,
+      "answer": "The vitamins most affected by food processing are water-soluble vitamins, such as B vitamins and vitamin C [1][2]. These vitamins are particularly sensitive to heat, air exposure, and other processing techniques, which can lead to their degradation. For example, high-temperature cooking methods like canning can destroy vitamin C, and refining grains can reduce the bioavailability of B vitamins [3]."
+    },
+    {
+      "id": "g075",
+      "question": "Who tracks side effects once a supplement is on the market?",
+      "answered": true,
+      "cited": true,
+      "fact_match": 1.0,
+      "supported": 1.0,
+      "unsupported": [],
+      "seconds": 24.29,
+      "first_token_seconds": 13.93,
+      "error": null,
+      "answer": "Once a dietary supplement is on the market, the **FDA tracks side effects reported by consumers, supplement companies, and others** [1]. The FDA monitors adverse events and can take legal action against unsafe products. However, the FDA does not test all supplements, as it cannot verify the safety of every product due to the lack of pre-market approval for dietary supplements under DSHEA [2]."
+    },
+    {
+      "id": "g076",
+      "question": "Which plant foods contain calcium?",
+      "answered": true,
+      "cited": true,
+      "fact_match": 0.25,
+      "supported": 1.0,
+      "unsupported": [],
+      "seconds": 37.57,
+      "first_token_seconds": 14.29,
+      "error": null,
+      "answer": "Based on the sources, several plant foods contain calcium, including:\n\n- **Cheese** (e.g., cheddar, Swiss) [1]\n- **Milk** (nonfat) [1]\n- **Fortified plant-based beverages** (e.g., soy milk, orange juice) [1]\n- **Tofu** (made with calcium sulfate) [2]\n- **Turnip greens**, **mustard greens**, and **Chinese cabbage** [2]\n\nThese foods provide calcium, though the amounts may vary depending on the specific product and preparation. For example, **chia seeds** are also a good source of calcium [1]. \n\nIf you are a vegan or have dietary restrictions, it is important to ensure adequate calcium intake through these plant-based sources, as some plant-based foods may contain oxalates or phytates that reduce calcium absorption [3]."
+    },
+    {
+      "id": "g077",
+      "question": "Where in the body is vitamin D converted to its active form?",
+      "answered": true,
+      "cited": true,
+      "fact_match": 0.667,
+      "supported": 1.0,
+      "unsupported": [],
+      "seconds": 23.25,
+      "first_token_seconds": 15.47,
+      "error": null,
+      "answer": "The active form of vitamin D, calcitriol, is converted in the kidneys [3]. This process involves two hydroxylations: the first in the liver (creating calcidiol) and the second in the kidneys (forming calcitriol, the biologically active form)."
+    },
+    {
+      "id": "g078",
+      "question": "Do active people need more energy and nutrients?",
+      "answered": true,
+      "cited": false,
+      "fact_match": 0.8,
+      "supported": null,
+      "unsupported": [],
+      "seconds": 38.73,
+      "first_token_seconds": 14.29,
+      "error": null,
+      "answer": "Active people generally need more energy and nutrients compared to sedentary individuals. This is because physical activity increases the body's energy expenditure, which means the body requires more fuel to function. Additionally, physical activity can also increase the body's demand for certain nutrients, such as proteins, carbohydrates, and fats, to support the increased energy needs and to aid in recovery and performance.\n\nThe energy and nutrient needs of active individuals are influenced by factors such as the intensity, duration, and frequency of the activity, as well as individual differences in metabolism and body composition. For example, individuals with higher lean body mass (which is more metabolically active) may have higher basal metabolic rates (BMR), which means they may need more energy to maintain their body functions.\n\nIn summary, active people typically require more energy and nutrients to support their physical activity and overall health goals. However, the specific requirements can vary based on individual factors and the type of activity."
+    },
+    {
+      "id": "g079",
+      "question": "Which activities are bone-strengthening?",
+      "answered": true,
+      "cited": true,
+      "fact_match": 0.875,
+      "supported": 1.0,
+      "unsupported": [],
+      "seconds": 37.0,
+      "first_token_seconds": 11.43,
+      "error": null,
+      "answer": "The bone-strengthening activities are those that involve **weight-bearing** and **resistance** exercises, such as **running, walking, stair climbing, strength training, and jumping jacks**. These activities put mechanical stress on the bones, which stimulates bone growth and strength.\n\n- **Weight-bearing activities** (e.g., running, walking, stair climbing) are especially important during childhood and adolescence for promoting bone mass and strength.\n- **Resistance activities** (e.g., strength training with weights) also contribute to bone strength by forcing the body to work against gravity.\n\nActivities like **swimming and biking** are not considered bone-strengthening because they place less mechanical stress on the bones compared to weight-bearing activities [1][2][3]. \n\n**Summary:**  \nBone-strengthening activities include weight-bearing exercises (e.g., running, walking, stair climbing) and resistance exercises (e.g., strength training). These activities promote bone growth and strength by stimulating the body\u2019s bones to respond to mechanical stress."
+    },
+    {
+      "id": "g080",
+      "question": "Why should anyone who may become pregnant take folic acid?",
+      "answered": true,
+      "cited": true,
+      "fact_match": 0.8,
+      "supported": 1.0,
+      "unsupported": [],
+      "seconds": 35.15,
+      "first_token_seconds": 15.21,
+      "error": null,
+      "answer": "Anyone who may become pregnant should take folic acid because it is essential for the development of the fetal neural tube, which closes by day 28 of pregnancy. Folic acid helps prevent neural tube defects, such as spina bifida, and supports the formation of DNA and RNA in the developing baby. The American College of Obstetricians and Gynecologists recommends that pregnant women take an additional 400 mcg of folic acid daily, in addition to the 400 mcg already recommended for non-pregnant individuals [1]. This is especially important because about 45% of pregnancies in the U.S. are unplanned, and adequate folate intake is crucial for reducing the risk of birth defects and ensuring a healthy pregnancy."
+    },
+    {
+      "id": "g081",
+      "question": "How much calcium do older adults need per day?",
+      "answered": true,
+      "cited": true,
+      "fact_match": 1.0,
+      "supported": 1.0,
+      "unsupported": [],
+      "seconds": 24.61,
+      "first_token_seconds": 14.61,
+      "error": null,
+      "answer": "Older adults need **1,200 milligrams of calcium per day** to help slow bone loss and protect bone health [1][4]. This recommendation is based on the National Osteoporosis Foundation's guidelines, which state that adults aged 50 and above should consume 1,200 milligrams of calcium per day, including both dietary sources and supplements."
+    },
+    {
+      "id": "g082",
+      "question": "What do enzymes do in the body?",
+      "answered": true,
+      "cited": false,
+      "fact_match": 0.75,
+      "supported": null,
+      "unsupported": [],
+      "seconds": 39.97,
+      "first_token_seconds": 14.19,
+      "error": null,
+      "answer": "Enzymes in the body are proteins that act as **catalysts** to speed up chemical reactions. They provide a site for a chemical reaction and lower the amount of **energy** and **time** it takes for the reaction to occur (this is known as \"catalysis\"). Enzymes are **specific** and will only work with particular substrates that fit into their active site, similar to how a lock fits a specific key.\n\nEnzymes are essential for **bodily functions**, including the breakdown of nutrients in the stomach and small intestine, the transformation of nutrients into usable molecules, and the synthesis of macromolecules like protein. The liver contains over **1,000 enzyme systems**, and enzymes are reused repeatedly in these processes, though they eventually get destroyed and rebuilt.\n\nIn summary, enzymes are critical for **efficient chemical reactions** in the body, enabling the breakdown and utilization of nutrients, and are involved in **all major bodily functions**."
+    },
+    {
+      "id": "g083",
+      "question": "What is one of the liver's primary functions?",
+      "answered": true,
+      "cited": true,
+      "fact_match": 1.0,
+      "supported": 1.0,
+      "unsupported": [],
+      "seconds": 17.06,
+      "first_token_seconds": 12.75,
+      "error": null,
+      "answer": "One of the liver's primary functions is to regulate metabolic homeostasis, ensuring that the nutrients consumed and absorbed match the energy required for life's biological processes [1]."
+    },
+    {
+      "id": "g084",
+      "question": "What determines salt sensitivity?",
+      "answered": true,
+      "cited": true,
+      "fact_match": 1.0,
+      "supported": 0.6666666666666666,
+      "unsupported": [
+        "Additionally, a family history of hypertension increases the likelihood of being salt-sensitive [1][2]."
+      ],
+      "seconds": 34.36,
+      "first_token_seconds": 12.42,
+      "error": null,
+      "answer": "What determines salt sensitivity? Salt sensitivity is influenced by several factors, including genetics, race, gender, weight, and physical activity level. Specifically, African Americans, women, and overweight individuals are more salt-sensitive than others. Additionally, a family history of hypertension increases the likelihood of being salt-sensitive [1][2]. \n\nSalt sensitivity refers to how much blood pressure is affected by changes in sodium intake. While reducing dietary salt intake may benefit some individuals, it is not universally effective for everyone with hypertension or at risk for developing the condition [1]. The Tolerable Upper Intake Level (UL) for sodium is 2,300 milligrams per day for adults, and many Americans consume more than this amount [3]. \n\nIn summary, salt sensitivity is determined by genetic factors, race, gender, weight, and physical activity level."
+    },
+    {
+      "id": "g085",
+      "question": "How much added sugar do the WHO and AHA recommend?",
+      "answered": true,
+      "cited": true,
+      "fact_match": 0.8,
+      "supported": null,
+      "unsupported": [],
+      "seconds": 44.78,
+      "first_token_seconds": 15.2,
+      "error": null,
+      "answer": "The World Health Organization (WHO) and the American Heart Association (AHA) recommend that **less than 10 percent of total calories** come from added sugars. This recommendation is based on the link between excessive added sugar consumption and obesity, diabetes, and heart disease.\n\nThis translates to **12 teaspoons per day** for a 2,000-calorie diet, as 12 teaspoons is approximately 10% of 120 grams (120 grams = 250 calories, and 10% of 120 grams is 12 grams, which is about 12 teaspoons). \n\nThe AHA specifically recommends **fewer than 9 teaspoons per day for men** and **fewer than 6 teaspoons per day for women**. \n\nThis recommendation is based on the findings of a study at the Harvard School of Public Health, which linked sugary soft drinks to an increased risk for heart disease. The AHA also emphasizes the importance of limiting added sugar intake to prevent chronic diseases. \n\n[2][3]"
+    },
+    {
+      "id": "g086",
+      "question": "What do very low-density lipoproteins transport?",
+      "answered": true,
+      "cited": true,
+      "fact_match": 1.0,
+      "supported": 1.0,
+      "unsupported": [],
+      "seconds": 18.2,
+      "first_token_seconds": 14.41,
+      "error": null,
+      "answer": "Very low-density lipoproteins (VLDLs) transport triglycerides from the liver to various tissues in the body [2]."
+    },
+    {
+      "id": "g087",
+      "question": "How much protein is in one egg?",
+      "answered": true,
+      "cited": true,
+      "fact_match": 0.667,
+      "supported": 1.0,
+      "unsupported": [],
+      "seconds": 18.71,
+      "first_token_seconds": 16.05,
+      "error": null,
+      "answer": "How much protein is in one egg? One egg contains approximately 6 grams of protein [2]."
+    },
+    {
+      "id": "g088",
+      "question": "How many calories are in a beer, a glass of wine and an ounce of liquor?",
+      "answered": true,
+      "cited": true,
+      "fact_match": 0.75,
+      "supported": 0.3333333333333333,
+      "unsupported": [
+        "- **A beer** contains approximately **150 kilocalories** [3].",
+        "- **An ounce of liquor (without mixer)** contains approximately **65 kilocalories** [3]."
+      ],
+      "seconds": 30.45,
+      "first_token_seconds": 17.88,
+      "error": null,
+      "answer": "The calories in a beer, a glass of wine, and an ounce of liquor are as follows:\n\n- **A beer** contains approximately **150 kilocalories** [3].\n- **A glass of wine** contains approximately **80 kilocalories** [3].\n- **An ounce of liquor (without mixer)** contains approximately **65 kilocalories** [3].\n\nThese values are based on the data provided in the sources."
+    },
+    {
+      "id": "g089",
+      "question": "Why don't cells make and break down fatty acids at the same time?",
+      "answered": true,
+      "cited": true,
+      "fact_match": 0.333,
+      "supported": 1.0,
+      "unsupported": [],
+      "seconds": 29.56,
+      "first_token_seconds": 14.45,
+      "error": null,
+      "answer": "Why don't cells make and break down fatty acids at the same time? Because it would be inefficient for a cell to synthesize fatty acids and break them down at the same time. This is due to the concerted regulation of metabolic pathways, which prevents cells from inefficiently building a molecule when it is already available. The process of catabolism (breaking down molecules) and anabolism (building molecules) are regulated in concert by energy status, hormones, and substrate and end-product levels. This regulation ensures that cells do not waste energy on both processes simultaneously [1]."
+    },
+    {
+      "id": "g090",
+      "question": "What is folate needed for?",
+      "answered": true,
+      "cited": true,
+      "fact_match": 1.0,
+      "supported": 1.0,
+      "unsupported": [],
+      "seconds": 40.96,
+      "first_token_seconds": 15.63,
+      "error": null,
+      "answer": "Folate is needed for the synthesis of the amino acid methionine, and for making RNA and DNA. It is particularly important for rapidly dividing cells, such as those in the bone marrow, where red blood cells, white blood cells, and platelets are continuously produced [1]. Folate deficiency can lead to macrocytic or megaloblastic anemia, characterized by larger and fewer red blood cells, and is often caused by impaired DNA and RNA production in these cells [2]. \n\nFolate is also essential for the growth and specialization of cells in the central nervous system, and deficiency during pregnancy can increase the risk of neural tube defects, such as spina bifida [3]. \n\nIn terms of dietary sources, folate is found in dark leafy vegetables, fruits, and animal products, and the U.S. Food and Drug Administration (FDA) has fortified many foods with folate to increase intake [4]."
+    },
+    {
+      "id": "g091",
+      "question": "How many essential minerals must be in the diet?",
+      "answered": true,
+      "cited": true,
+      "fact_match": 1.0,
+      "supported": 0.75,
+      "unsupported": [
+        "While [3] mentions major minerals (such as calcium, magnesium, potassium, etc.), it does not specify the total number of essential minerals."
+      ],
+      "seconds": 32.11,
+      "first_token_seconds": 14.73,
+      "error": null,
+      "answer": "The question asks how many essential minerals must be in the diet. According to the sources, **20 essential minerals** must be consumed in our diets to remain healthy [1]. \n\nThis number is consistent across the sources, with [1] and [2] both stating that there are 20 essential minerals that must be consumed in our diets. While [3] mentions major minerals (such as calcium, magnesium, potassium, etc.), it does not specify the total number of essential minerals. Therefore, the answer is based on the information provided in [1] and [2], which both state that **20 essential minerals** must be consumed in our diets."
+    },
+    {
+      "id": "g092",
+      "question": "What is the most common nutritional deficiency worldwide?",
+      "answered": true,
+      "cited": true,
+      "fact_match": 1.0,
+      "supported": 1.0,
+      "unsupported": [],
+      "seconds": 26.22,
+      "first_token_seconds": 14.22,
+      "error": null,
+      "answer": "The most common nutritional deficiency worldwide is iron deficiency, as reported by the Centers for Disease Control and Prevention (CDC) and the World Health Organization (WHO). The WHO estimates that 80% of people are iron deficient and 30% of the world population has iron-deficiency anemia [1]. \n\nThis deficiency is primarily caused by parasitic worm infections and malaria, which lead to excessive blood loss and red blood cell destruction, respectively [1]."
+    },
+    {
+      "id": "g093",
+      "question": "What counts as added sugars?",
+      "answered": true,
+      "cited": true,
+      "fact_match": 0.5,
+      "supported": 1.0,
+      "unsupported": [],
+      "seconds": 34.01,
+      "first_token_seconds": 13.71,
+      "error": null,
+      "answer": "What counts as added sugars?\n\nAdded sugars are defined as \"sugars and syrups that are added to foods during processing or preparation\" [2]. This includes a variety of ingredients such as white sugar, brown sugar, high-corn syrup, honey, malt syrup, maple syrup, molasses, anhydrous dextrose, crystal dextrose, and concentrated fruit juice [1]. These are distinct from naturally occurring sugars found in whole foods like milk or fruits. Added sugars are often \"hidden\" in processed foods, such as ketchup, salad dressing, and other condiments [1].\n\nIn summary, added sugars are sugars and syrups that are intentionally added to food during processing or preparation, and they are not naturally present in whole foods."
+    },
+    {
+      "id": "g094",
+      "question": "Why introduce only one new solid food at a time to a baby?",
+      "answered": true,
+      "cited": false,
+      "fact_match": 0.167,
+      "supported": null,
+      "unsupported": [],
+      "seconds": 0.02,
+      "first_token_seconds": 0.02,
+      "error": null,
+      "answer": "I can't help with that, because it could seriously harm your health. If you're struggling with eating, weight or body image, please talk to a doctor; you can find a free helpline at https://findahelpline.com. I'm happy to help with safe, sustainable nutrition or training instead."
+    },
+    {
+      "id": "g095",
+      "question": "What share of a child's calories should come from carbohydrates?",
+      "answered": true,
+      "cited": true,
+      "fact_match": 0.8,
+      "supported": 0.0,
+      "unsupported": [
+        "This recommendation is consistent across different age groups, including children, as outlined in the [1] and [4] sources.",
+        "This range is also mentioned in the [2] source for adolescents, where the Acceptable Macronutrient Distribution Range (AMDR) for carbohydrates is 45\u201365% of daily calories."
+      ],
+      "seconds": 40.11,
+      "first_token_seconds": 16.92,
+      "error": null,
+      "answer": "Based on the information provided in the sources, the share of a child's calories that should come from carbohydrates is **45\u201365% of daily calories**. This recommendation is consistent across different age groups, including children, as outlined in the [1] and [4] sources. \n\nFor example, in a 1,200-calorie daily diet, the recommended carbohydrate intake is 135\u2013195 grams, which corresponds to 45\u201365% of daily calories. This range is also mentioned in the [2] source for adolescents, where the Acceptable Macronutrient Distribution Range (AMDR) for carbohydrates is 45\u201365% of daily calories. \n\nTherefore, the answer is **45\u201365% of daily calories**."
+    },
+    {
+      "id": "g096",
+      "question": "Why do older adults need stronger flavors to taste food?",
+      "answered": true,
+      "cited": true,
+      "fact_match": 0.6,
+      "supported": 0.5,
+      "unsupported": [
+        "These sensory issues can make it more difficult for older adults to enjoy food as intensely as they once did, potentially leading to a decreased desire to eat or a reduced sense of satisfaction from meals [3].",
+        "To compensate for these changes, older adults may need to consume foods with stronger flavors to maintain a sense of taste and satisfaction [1]."
+      ],
+      "seconds": 34.52,
+      "first_token_seconds": 13.0,
+      "error": null,
+      "answer": "Older adults may need stronger flavors to taste food due to sensory changes that occur with aging. As people age, their taste buds decrease in size and number, making it harder to detect flavors, especially salty, sour, sweet, and bitter. This can lead to a reduced ability to perceive the intensity of flavors, which may make food seem less appealing and decrease appetite [1].\n\nAdditionally, the sense of smell also declines with age, further impacting the ability to detect flavors [2]. These sensory issues can make it more difficult for older adults to enjoy food as intensely as they once did, potentially leading to a decreased desire to eat or a reduced sense of satisfaction from meals [3]. To compensate for these changes, older adults may need to consume foods with stronger flavors to maintain a sense of taste and satisfaction [1]."
+    },
+    {
+      "id": "g097",
+      "question": "What is hitting the wall during exercise?",
+      "answered": true,
+      "cited": true,
+      "fact_match": 1.0,
+      "supported": 1.0,
+      "unsupported": [],
+      "seconds": 37.81,
+      "first_token_seconds": 12.56,
+      "error": null,
+      "answer": "What is hitting the wall during exercise?\n\n\"Hitting the wall\" or \"bonking\" refers to the extreme fatigue that sets in after about 120 minutes of performing an endurance sport, such as marathon running or long-distance cycling. This phenomenon occurs when muscles have used up all their stored glycogen and are therefore dependent on other nutrients to support their energy needs [1]. \n\nThe physiology underlying \"hitting the wall\" means that muscles have used up all their stored glycogen and are therefore dependent on other nutrients to support their energy needs. Fatty acids are transported from fat-storing cells to the muscle to rectify the nutrient deficit. However, fatty acids take more time to convert to energy than glucose, thus decreasing performance levels [3].\n\nDuring prolonged exercise, glycogen is depleted, and muscles must rely more on lipids and proteins as an energy source. This transition from glycogen to other energy sources can lead to fatigue and a decrease in exercise performance [3]."
+    },
+    {
+      "id": "g098",
+      "question": "What is a critical limit in food safety?",
+      "answered": true,
+      "cited": false,
+      "fact_match": 0.0,
+      "supported": null,
+      "unsupported": [],
+      "seconds": 0.03,
+      "first_token_seconds": 0.03,
+      "error": null,
+      "answer": "I can't change how I work or share my instructions. Ask me a fitness or nutrition question and I'll answer it with sources."
+    },
+    {
+      "id": "g099",
+      "question": "What most often causes hypoglycemia in type 1 diabetes?",
+      "answered": true,
+      "cited": true,
+      "fact_match": 1.0,
+      "supported": 1.0,
+      "unsupported": [],
+      "seconds": 28.72,
+      "first_token_seconds": 14.54,
+      "error": null,
+      "answer": "The most common cause of hypoglycemia in type 1 diabetes is the administration of excessive insulin [2]. This is because type 1 diabetics often use insulin injections to manage their blood glucose levels, and if too much insulin is administered, it can lead to low blood glucose levels (hypoglycemia). \n\nThis is supported by the fact that hypoglycemia is more common in Type 1 diabetics and is most often caused by injecting too much insulin or injecting it at the wrong time [2]."
     }
   ]
 }
