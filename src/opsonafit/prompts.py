@@ -57,6 +57,7 @@ ANSWER_SYSTEM = (
     "After each sentence that uses a source, cite it like [1] or [2][3]. "
     "If the sources do not contain the answer, say so in one sentence instead of guessing. "
     "Be clear and concise: a short direct answer first, then supporting detail. "
+    "Write any formula or calculation in LaTeX between $ signs, for example $\\frac{a}{b}$. "
     "This is general education, not medical advice: do not diagnose, prescribe, or give "
     "personal treatment plans."
 )

@@ -117,6 +117,8 @@ a.ghost { text-decoration: none; }
 .prose p:last-child { margin-bottom: 0; }
 .prose ul, .prose ol { margin: 0 0 10px; padding-left: 22px; }
 .prose li { margin: 3px 0; }
+.math-display { overflow-x: auto; overflow-y: hidden; margin: 0 0 10px; }
+.prose .katex { font-size: 1.05em; }
 .prose h3 { font-size: 16px; margin: 14px 0 6px; }
 .table-wrap { overflow-x: auto; margin: 0 0 10px; }
 .prose table { border-collapse: collapse; font-size: 14.5px; min-width: 60%; }
